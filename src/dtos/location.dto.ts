@@ -1,3 +1,5 @@
+//src/dtos/location.dto.ts
+
 import { AutoMap } from '@automapper/classes';
 import { IsString, IsOptional, IsInt, IsBoolean, IsArray, IsNumber, IsDate, Matches, IsNotEmpty, Length} from 'class-validator';
 import { Type, Transform } from 'class-transformer';

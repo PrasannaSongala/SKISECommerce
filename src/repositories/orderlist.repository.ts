@@ -71,14 +71,22 @@ export class OrderRepository {
    * @param createOrderDto The DTO containing order details.
    * @returns The created order.
    */
-  public async createOrder(createOrderDto: any): Promise<OrderList> {
+  public async createOrder(createOrderDto: any): Promise<{ insertId: number }> {
     try {
       const newOrder = await OrderList.create(createOrderDto);
-      return newOrder;
+  
+      // Ensure the order's primary key (id) is returned
+      if (!newOrder.id) {
+        throw new HttpException(500, 'Order ID was not generated after insertion');
+      }
+  
+      return { insertId: newOrder.id };
     } catch (error) {
       throw new HttpException(500, `Error creating order: ${error.message}`);
     }
   }
+  
+  
 
   /**
    * Update an existing order by ID.

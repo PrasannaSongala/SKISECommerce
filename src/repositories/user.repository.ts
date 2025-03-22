@@ -8,7 +8,7 @@ import { CreateUserDto, UpdateUserDto } from '@/dtos/user.dto';
 @Service()
 export class UserRepository {
   // Retrieve all users with pagination
-  public async getAllUsers(page: number = 1, pageSize: number = 10): Promise<{ users: User[], totalCount: number }> {
+  public async getAllUsers(page: number = 1, pageSize: number = 100): Promise<{ users: User[], totalCount: number }> {
     try {
       const users = await User.findAll({
         limit: pageSize,

@@ -51,14 +51,17 @@ export class OrderListService {
   }
 
   // Create a new order
-  async createOrder(createOrderDto: CreateOrderlistDto): Promise<OrderlistResponseDto> {
-    try {
-      const newOrder = await this.orderRepository.createOrder(createOrderDto);
-      return this.autoMapper.mapper.map(newOrder, OrderList, OrderlistResponseDto);
-    } catch (error) {
-      throw new HttpException(500, `Error creating order: ${error.message}`);
-    }
+  async createOrder(createOrderDto: CreateOrderlistDto): Promise<{ insertId: number }> {
+  try {
+    const { insertId } = await this.orderRepository.createOrder(createOrderDto);
+
+    return { insertId };
+  } catch (error) {
+    throw new HttpException(500, `Error creating order: ${error.message}`);
   }
+}
+
+  
 
   async updateOrderById(orderId: number, updateOrderDto: UpdateOrderlistDto): Promise<OrderlistResponseDto> {
     try {

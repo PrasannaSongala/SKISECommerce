@@ -15,7 +15,7 @@ export class BrandListService {
   ) {}
 
   // Get all brands with pagination
-  async findAll(page: number = 1, pageSize: number = 10): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
+  async findAll(page: number = 1, pageSize: number = 100): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
     try {
       const { brands, totalCount } = await this.brandRepository.getAllBrands(page, pageSize);
       const brandDtos = brands.map(brand => this.autoMapper.mapper.map(brand, brandlist, BrandListResponseDto));

@@ -9,7 +9,6 @@ import { validationMetadatasToSchemas } from 'class-validator-jsonschema';
 import { routingControllersToSpec } from 'routing-controllers-openapi';
 import errorMiddleware from './middlewares/error.middleware';
 import morgan from 'morgan';
-import { stream } from './utils/logger';
 import config from 'config';
 import Container from 'typedi';
 import { AutoMapperManager } from './mapper-profiles/mapper';
@@ -33,7 +32,6 @@ class App {
   }
 
   private initializeMiddlewares() {
-    this.app.use(morgan(config.get('log.format'), { stream }));
     this.app.use(express.json({ limit: '10mb' }));
     this.app.use(express.urlencoded({ extended: true }));
   }

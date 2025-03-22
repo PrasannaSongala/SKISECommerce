@@ -7,7 +7,7 @@ import UserRegistration from '@/models/userRegistration';
 @Service()
 export class UserRegistrationRepository {
   // Retrieve all user registrations with pagination
-  public async getAllUserRegistrations(page: number = 1, pageSize: number = 10): Promise<{ userRegistrations: UserRegistration[], totalCount: number }> {
+  public async getAllUserRegistrations(page: number = 1, pageSize: number = 100): Promise<{ userRegistrations: UserRegistration[], totalCount: number }> {
     try {
       const userRegistrations = await UserRegistration.findAll({
         limit: pageSize,

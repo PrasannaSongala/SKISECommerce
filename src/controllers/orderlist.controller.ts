@@ -82,21 +82,27 @@ export class OrderListController {
     }
   }
 
+
   // Create a new order
   @Post('')
   @OpenAPI({
     summary: 'Create a new order',
-    description: 'Creates a new order and returns the created order details',
+    description: 'Creates a new order and returns the insertId of the created order',
   })
   @UseBefore(validationMiddleware(CreateOrderlistDto))
-  async createOrder(@Body() createOrderDto: CreateOrderlistDto): Promise<OrderlistResponseDto> {
+  async createOrder(@Body() createOrderDto: CreateOrderlistDto): Promise<{ insertId: number }> {
     try {
-      return await this.orderListService.createOrder(createOrderDto);
+      const { insertId } = await this.orderListService.createOrder(createOrderDto);
+  
+      return { insertId };
     } catch (error) {
       console.error('Error in createOrder controller:', error);
       throw new HttpException(500, `Error creating order: ${error.message}`);
     }
   }
+  
+  
+
 
   // Update an order by ID
   @Put('/:id')

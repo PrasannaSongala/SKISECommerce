@@ -21,7 +21,7 @@ export class UserController {
   })
   async getAllUsers(
     @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 10
+    @QueryParam('pageSize', { required: false }) pageSize: number = 100
   ): Promise<{ users: UserListResponseDto[], totalCount: number }> {
     try {
       if (page < 1 || pageSize < 1) {

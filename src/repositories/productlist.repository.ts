@@ -7,6 +7,7 @@ import CategoryTypes from '@/models/categorytypes';
 import BrandList from '@/models/brandlist';
 import InventoryList from '@/models/inventorylist';
 import Locations from '@/models/location';
+import { Op } from 'sequelize';
 
 @Service()
 export class ProductListRepository {
@@ -15,30 +16,33 @@ export class ProductListRepository {
     categoryId?: number,
     brandId?: number,
     isActive?: boolean,
+    searchQuery?: string,
     page: number = 1, 
-    pageSize: number = 10 
+    pageSize: number = 100 
   ): Promise<{ products: ProductList[], total: number }> {
     try {
-      // Ensure valid pagination values
       if (page < 1) page = 1;
-      
-      if (pageSize < 1) pageSize = 10;
+      if (pageSize < 1) pageSize = 100;
   
       const whereConditions: any = { isDeleted: false };
   
-      // Filter conditions
       if (locationId) whereConditions.locationId = locationId;
       if (categoryId) whereConditions.categoryId = categoryId;
       if (brandId) whereConditions.brandId = brandId;
       if (typeof isActive !== 'undefined') whereConditions.isDisabled = !isActive;
+      
+      //  search filter
+      if (searchQuery) {
+        whereConditions[Op.or] = [
+          { name: { [Op.like]: `%${searchQuery}%` } },
+          { description: { [Op.like]: `%${searchQuery}%` } }
+        ];
+      }
   
-      // Fetch total count for pagination
       const total = await ProductList.count({ where: whereConditions });
   
-      // Log pagination info
-      console.log(`Page: ${page}, PageSize: ${pageSize}, Offset: ${(page - 1) * pageSize}`);
+      console.log(`Page: ${page}, PageSize: ${pageSize}, Offset: ${(page - 1) * pageSize}, Search: ${searchQuery}`);
   
-      // Fetch products with pagination
       const products = await ProductList.findAll({
         where: whereConditions,
         attributes:[

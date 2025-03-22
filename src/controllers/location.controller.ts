@@ -1,3 +1,5 @@
+//src/controllers/location.controller.ts
+
 import { JsonController, Get, Post, Put, Delete, Param, Body, UseBefore, QueryParam } from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 import { Service } from 'typedi';
@@ -19,7 +21,7 @@ export class LocationsController {
   })
   async getAllLocations(
     @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 10
+    @QueryParam('pageSize', { required: false }) pageSize: number = 100
   ): Promise<{ locations: LocationListResponseDto[]; total: number }> {
     try {
       const { locations, total } = await this.locationsService.findAll(page, pageSize);
@@ -38,6 +40,9 @@ export class LocationsController {
   })
   @ResponseSchema(LocationListResponseDto)
   async getLocationById(@Param('id') id: number): Promise<LocationListResponseDto> {
+    if (isNaN(id)) {
+      throw new HttpException(400, 'Invalid location ID');
+    }
     try {
       return await this.locationsService.getLocationById(id);
     } catch (error) {
@@ -75,6 +80,9 @@ export class LocationsController {
     @Param('id') id: number,
     @Body() updateLocationDto: UpdateLocationDto
   ): Promise<LocationListResponseDto> {
+    if (isNaN(id)) {
+      throw new HttpException(400, 'Invalid location ID');
+    }
     try {
       return await this.locationsService.updateLocationById(id, updateLocationDto);
     } catch (error) {
@@ -90,6 +98,9 @@ export class LocationsController {
     description: 'Deletes a specific location by its ID',
   })
   async deleteLocationById(@Param('id') id: number): Promise<{ message: string }> {
+    if (isNaN(id)) {
+      throw new HttpException(400, 'Invalid location ID');
+    }
     try {
       return await this.locationsService.deleteLocationById(id);
     } catch (error) {

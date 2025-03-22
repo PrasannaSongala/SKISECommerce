@@ -18,8 +18,6 @@ export const orderItemProfile: MappingProfile = (mapper) => {
     forMember((d) => d.igstPercent, mapFrom((s: orderitem) => s.igstPercent)),
     forMember((d) => d.sgstPercent, mapFrom((s: orderitem) => s.sgstPercent)),
     forMember((d) => d.conversionRatio, mapFrom((s: orderitem) => s.conversionRatio || 1)), // Default to 1 if null
-    forMember((d) => d.createdAt, mapFrom((s: orderitem) => s.createdAt)),
-    forMember((d) => d.updatedAt, mapFrom((s: orderitem) => s.updatedAt)),
     forMember((d) => d.productId, mapFrom((s: orderitem) => s.productId)),
     forMember((d) => d.orderId, mapFrom((s: orderitem) => s.orderId))
   );
@@ -35,11 +33,9 @@ export const orderItemProfile: MappingProfile = (mapper) => {
     forMember((d) => d.cgstPercent, mapFrom((s: CreateOrderItemDto) => s.cgstPercent)),
     forMember((d) => d.igstPercent, mapFrom((s: CreateOrderItemDto) => s.igstPercent)),
     forMember((d) => d.sgstPercent, mapFrom((s: CreateOrderItemDto) => s.sgstPercent)),
-    forMember((d) => d.conversionRatio, mapFrom((s: CreateOrderItemDto) => s.conversionRatio || 1)), // Default to 1
+    forMember((d) => d.conversionRatio, mapFrom((s: CreateOrderItemDto) => s.conversionRatio || 1)), // Default to 1 if null
     forMember((d) => d.productId, mapFrom((s: CreateOrderItemDto) => s.productId)),
-    forMember((d) => d.orderId, mapFrom((s: CreateOrderItemDto) => s.orderId)),
-    forMember((d) => d.createdAt, mapFrom((s: CreateOrderItemDto) => new Date())), 
-    forMember((d) => d.updatedAt, mapFrom((s: CreateOrderItemDto) => new Date())) 
+    forMember((d) => d.orderId, mapFrom((s: CreateOrderItemDto) => s.orderId))
   );
 
   // Mapping from UpdateOrderItemDto to orderitem
@@ -47,7 +43,6 @@ export const orderItemProfile: MappingProfile = (mapper) => {
     mapper,
     UpdateOrderItemDto,
     orderitem,
-    forMember((d) => d.id, mapFrom((s: UpdateOrderItemDto) => Number(s.id))), 
     forMember((d) => d.quantity, mapFrom((s: UpdateOrderItemDto) => s.quantity)),
     forMember((d) => d.quantityUnit, mapFrom((s: UpdateOrderItemDto) => s.quantityUnit)),
     forMember((d) => d.primaryRate, mapFrom((s: UpdateOrderItemDto) => s.primaryRate)),
@@ -57,6 +52,5 @@ export const orderItemProfile: MappingProfile = (mapper) => {
     forMember((d) => d.conversionRatio, mapFrom((s: UpdateOrderItemDto) => s.conversionRatio || 1)), // Default to 1
     forMember((d) => d.productId, mapFrom((s: UpdateOrderItemDto) => s.productId)),
     forMember((d) => d.orderId, mapFrom((s: UpdateOrderItemDto) => s.orderId)),
-    forMember((d) => d.updatedAt, mapFrom((s: UpdateOrderItemDto) => new Date())) 
   );
 };

@@ -1,5 +1,3 @@
-//src/repositories/orderitem.repository.ts
-
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
 import OrderItem from '@/models/orderitem';
@@ -44,6 +42,38 @@ export class OrderItemRepository {
     }
   }
 
+  // Get order items by product ID
+  public async getOrderItemsByProductId(productId: number): Promise<OrderItem[]> {
+    try {
+      const orderItems = await OrderItem.findAll({
+        where: { productId },
+        include: [
+          { model: ProductList, attributes: ['id', 'name'] },
+          { model: OrderList, attributes: ['id', 'orderStatus', 'totalCost'] }
+        ]
+      });
+      return orderItems;
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving order items by product ID: ${error.message}`);
+    }
+  }
+
+  // Get order items by order ID
+  public async getOrderItemsByOrderId(orderId: number): Promise<OrderItem[]> {
+    try {
+      const orderItems = await OrderItem.findAll({
+        where: { orderId },
+        include: [
+          { model: ProductList, attributes: ['id', 'name'] },
+          { model: OrderList, attributes: ['id', 'orderStatus', 'totalCost'] }
+        ]
+      });
+      return orderItems;
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving order items by order ID: ${error.message}`);
+    }
+  }
+
   // Create a new order item
   public async createOrderItem(createOrderItemDto: any): Promise<OrderItem> {
     try {
@@ -79,5 +109,4 @@ export class OrderItemRepository {
       throw new HttpException(500, `Error deleting order item: ${error.message}`);
     }
   }
-
 }

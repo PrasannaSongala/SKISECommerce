@@ -14,8 +14,6 @@ class OrderItem extends Model {
   igstPercent!: number;
   sgstPercent!: number;
   conversionRatio!: number | null;
-  createdAt!: Date;
-  updatedAt!: Date;
   productId?: number | null;
   orderId?: number | null;
 }
@@ -36,7 +34,7 @@ OrderItem.init(
       allowNull: false,
     },
     primaryRate: {
-      type: DataTypes.FLOAT, // Or DataTypes.DECIMAL
+      type: DataTypes.INTEGER, 
       allowNull: false,
     },
     cgstPercent: {
@@ -54,20 +52,13 @@ OrderItem.init(
     conversionRatio: {
       type: DataTypes.FLOAT,
       allowNull: true,
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
+      defaultValue: null, 
     },
     productId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: ProductList,
+        model: ProductList, 
         key: 'id',
       },
       onDelete: 'CASCADE',
@@ -77,7 +68,7 @@ OrderItem.init(
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: OrderList,
+        model: OrderList, 
         key: 'id',
       },
       onDelete: 'CASCADE',
@@ -88,7 +79,7 @@ OrderItem.init(
     sequelize: SequelizeConnection.getSequelize(),
     modelName: 'OrderItem',
     tableName: 'orderitem',
-    timestamps: true,
+    timestamps: true, 
     indexes: [
       { fields: ['productId'] },
       { fields: ['orderId'] },

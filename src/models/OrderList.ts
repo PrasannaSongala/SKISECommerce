@@ -61,6 +61,7 @@ class OrderList extends Model {
   locationId?: number | null;
 }
 
+
 OrderList.init(
   {
     id: {
@@ -73,7 +74,7 @@ OrderList.init(
       allowNull: true,
     },
     orderStatus: {
-      type: DataTypes.STRING(50),
+      type: DataTypes.ENUM('New', 'Pending', 'Shipped', 'Delivered', 'Cancelled'),
       allowNull: true,
     },
     productCost: {
@@ -93,7 +94,7 @@ OrderList.init(
       allowNull: true,
     },
     advanceTokenCost: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.DOUBLE,
       allowNull: true,
     },
     cgst: {
@@ -109,7 +110,7 @@ OrderList.init(
       allowNull: true,
     },
     discount: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.DOUBLE,
       allowNull: true,
     },
     totalCost: {
@@ -245,13 +246,15 @@ OrderList.init(
       defaultValue: false,
     },
     orderType: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.ENUM('Retail', 'Wholesale'),
       allowNull: true,
     },
     interestPercentage: {
       type: DataTypes.FLOAT,
+      allowNull: false,
       defaultValue: 0,
     },
+    
     note: {
       type: DataTypes.STRING(255),
       allowNull: true,

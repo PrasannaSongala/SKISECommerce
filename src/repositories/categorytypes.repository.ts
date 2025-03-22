@@ -9,7 +9,7 @@ import CategoryType from '@/models/categorytypes';
 @Service()
 export class CategoryTypeRepository {
   // Retrieve all category types with pagination
-  public async getAllCategoryTypes(page: number = 1, pageSize: number = 10): Promise<{ categoryTypes: CategoryType[], totalCount: number }> {
+  public async getAllCategoryTypes(page: number = 1, pageSize: number = 100): Promise<{ categoryTypes: CategoryType[], totalCount: number }> {
     try {
       const categoryTypes = await CategoryType.findAll({
         limit: pageSize,

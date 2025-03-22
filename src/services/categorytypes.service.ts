@@ -15,7 +15,7 @@ export class CategoryTypeService {
   ) {}
 
   // Get all category types with pagination
-  async getCategoryTypes(page: number = 1, pageSize: number = 10): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
+  async getCategoryTypes(page: number = 1, pageSize: number = 100): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
     try {
       const { categoryTypes, totalCount } = await this.categoryTypeRepository.getAllCategoryTypes(page, pageSize);
       const categoryTypeDtos = categoryTypes.map(categoryType => this.autoMapper.mapper.map(categoryType, CategoryType, CategoryTypeDto));

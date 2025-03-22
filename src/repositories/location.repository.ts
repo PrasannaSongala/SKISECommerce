@@ -1,3 +1,5 @@
+//src/repositories/location.repository.ts
+
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
 import Location from '@/models/location';
@@ -6,10 +8,10 @@ import { CreateLocationDto, UpdateLocationDto } from '@/dtos/location.dto';
 @Service()
 export class LocationsRepository {
   // Retrieve all locations with pagination (with total count)
-  public async getAllLocations(page: number = 1, pageSize: number = 10): Promise<{ locations: Location[]; total: number }> {
+  public async getAllLocations(page: number = 1, pageSize: number = 100): Promise<{ locations: Location[]; total: number }> {
     try {
       const { rows: locations, count: total } = await Location.findAndCountAll({
-        attributes: ['id', 'name', 'address', 'wishMessage', 'carouselImage', 'latitude', 'longitude'],
+        attributes: ['id', 'name', 'address', 'city', 'state', 'pincode', 'wishMessage', 'carouselImage', 'latitude', 'longitude'],
         limit: pageSize,
         offset: (page - 1) * pageSize,
         raw: true,
@@ -22,6 +24,7 @@ export class LocationsRepository {
 
       return { locations, total };
     } catch (error) {
+      console.error('Error retrieving locations:', error);
       throw new HttpException(500, `Error retrieving locations: ${error.message}`);
     }
   }
@@ -32,7 +35,7 @@ export class LocationsRepository {
       if (!locationId) throw new HttpException(400, 'Invalid location ID');
       
       const location = await Location.findByPk(locationId, {
-        attributes: ['id', 'name', 'address', 'wishMessage', 'carouselImage', 'latitude', 'longitude'],
+        attributes: ['id', 'name', 'address', 'city', 'state', 'pincode', 'wishMessage', 'carouselImage', 'latitude', 'longitude'],
         raw: true,
       });
       
@@ -51,19 +54,20 @@ export class LocationsRepository {
   // Create a new location
   public async createLocation(createLocationDto: CreateLocationDto): Promise<Location> {
     try {
-      if (createLocationDto.latitude != null) {
-        createLocationDto.latitude = parseFloat(createLocationDto.latitude.toString());
+      if (typeof createLocationDto.latitude === 'string') {
+        createLocationDto.latitude = parseFloat(createLocationDto.latitude);
       }
-      if (createLocationDto.longitude != null) {
-        createLocationDto.longitude = parseFloat(createLocationDto.longitude.toString());
+      if (typeof createLocationDto.longitude === 'string') {
+        createLocationDto.longitude = parseFloat(createLocationDto.longitude);
       }
-      if (createLocationDto.pincode != null) {
-        createLocationDto.pincode = parseInt(createLocationDto.pincode.toString(), 10);
+      if (typeof createLocationDto.pincode === 'string') {
+        createLocationDto.pincode = parseInt(createLocationDto.pincode, 10);
       }
       
       const newLocation = await Location.create({ ...createLocationDto });
       return newLocation;
     } catch (error) {
+      console.error('Error creating location:', error);
       throw new HttpException(500, `Error creating location: ${error.message}`);
     }
   }
@@ -73,19 +77,20 @@ export class LocationsRepository {
     try {
       const location = await this.getLocationById(locationId);
       
-      if (updateLocationDto.latitude != null) {
-        updateLocationDto.latitude = parseFloat(updateLocationDto.latitude.toString());
+      if (typeof updateLocationDto.latitude === 'string') {
+        updateLocationDto.latitude = parseFloat(updateLocationDto.latitude);
       }
-      if (updateLocationDto.longitude != null) {
-        updateLocationDto.longitude = parseFloat(updateLocationDto.longitude.toString());
+      if (typeof updateLocationDto.longitude === 'string') {
+        updateLocationDto.longitude = parseFloat(updateLocationDto.longitude);
       }
-      if (updateLocationDto.pincode != null) {
-        updateLocationDto.pincode = parseInt(updateLocationDto.pincode.toString(), 10);
+      if (typeof updateLocationDto.pincode === 'string') {
+        updateLocationDto.pincode = parseInt(updateLocationDto.pincode, 10);
       }
       
       await location.update({ ...updateLocationDto });
       return location;
     } catch (error) {
+      console.error(`Error updating location (ID: ${locationId}):`, error);
       throw new HttpException(500, `Error updating location: ${error.message}`);
     }
   }

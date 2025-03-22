@@ -1,3 +1,5 @@
+//src/controllers/productlist.controller.ts
+
 import { JsonController, Get, Post, Put, Delete, Param, Body, QueryParam, UseBefore } from 'routing-controllers';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { Service } from 'typedi';
@@ -12,33 +14,35 @@ export class ProductListController {
   constructor(private readonly productListService: ProductListService) {}
 
   @Get('')
-@OpenAPI({
-  summary: 'Get all products',
-  description: 'Returns a list of all products, optionally filtered by location, category, or brand.',
-})
-async getAllProducts(
-  @QueryParam('locationId') locationId?: number,
-  @QueryParam('categoryId') categoryId?: number,
-  @QueryParam('brandId') brandId?: number,
-  @QueryParam('isActive') isActive?: string, 
-  @QueryParam('limit') limit: number = 10,  
-  @QueryParam('offset') offset: number = 0
-): Promise<ProductListResponseDto[]> {
-  try {
-    // Pagination validation
-    if (limit <= 0 || offset < 0) {
-      throw new HttpException(400, 'Invalid pagination parameters');
+  @OpenAPI({
+    summary: 'Get all products',
+    description: 'Returns a list of all products, optionally filtered by location, category, brand, and search query.',
+  })
+  async getAllProducts(
+    @QueryParam('locationId') locationId?: number,
+    @QueryParam('categoryId') categoryId?: number,
+    @QueryParam('brandId') brandId?: number,
+    @QueryParam('isActive') isActive?: string, 
+    @QueryParam('search') search?: string, 
+    @QueryParam('limit') limit: number = 100,  
+    @QueryParam('offset') offset: number = 0
+  ): Promise<ProductListResponseDto[]> {
+    try {
+      // Pagination validation
+      if (limit <= 0 || offset < 0) {
+        throw new HttpException(400, 'Invalid pagination parameters');
+      }
+
+      // Convert 'isActive' string to boolean (if passed)
+      const isActiveBool = isActive ? (isActive === 'true') : undefined;
+
+      return await this.productListService.getAll(locationId, categoryId, brandId, isActiveBool, search, limit, offset);
+    } catch (error) {
+      console.error('Error in getAllProducts controller:', error);
+      throw new HttpException(500, `Error retrieving products: ${error.message}`);
     }
-
-    // Convert 'isActive' string to boolean (if passed)
-    const isActiveBool = isActive ? (isActive === 'true') : undefined;
-
-    return await this.productListService.getAll(locationId, categoryId, brandId, isActiveBool, limit, offset);
-  } catch (error) {
-    console.error('Error in getAllProducts controller:', error);
-    throw new HttpException(500, `Error retrieving products: ${error.message}`);
   }
-}
+
 
 
   // Get product by ID

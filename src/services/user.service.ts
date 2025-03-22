@@ -15,7 +15,7 @@ export class UserService {
   ) {}
 
   // Get all users with pagination
-  async findAll(page: number = 1, pageSize: number = 10): Promise<{ users: UserListResponseDto[], totalCount: number }> {
+  async findAll(page: number = 1, pageSize: number = 100): Promise<{ users: UserListResponseDto[], totalCount: number }> {
     try {
       const { users, totalCount } = await this.userRepository.getAllUsers(page, pageSize);
       const userDtos = users.map(u => this.autoMapper.mapper.map(u, User, UserListResponseDto));

@@ -7,7 +7,7 @@ import brandlist from '@/models/brandlist';
 @Service()
 export class BrandRepository {
   // Retrieve all brands with pagination
-  public async getAllBrands(page: number = 1, pageSize: number = 10): Promise<{ brands: brandlist[], totalCount: number }> {
+  public async getAllBrands(page: number = 1, pageSize: number = 100): Promise<{ brands: brandlist[], totalCount: number }> {
     try {
       const brands = await brandlist.findAll({
         limit: pageSize,

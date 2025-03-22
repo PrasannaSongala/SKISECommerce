@@ -1,3 +1,5 @@
+//src/models/productlist.ts
+
 import { Model, DataTypes } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
 import CategoryTypes from './categorytypes';

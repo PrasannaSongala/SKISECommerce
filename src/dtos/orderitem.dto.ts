@@ -113,7 +113,7 @@ export class UpdateOrderItemDto {
 
 // DTO for Creating an OrderItem
 export class CreateOrderItemDto {
- 
+  
   @AutoMap()
   @IsNumber()
   public quantity!: number;
@@ -142,7 +142,6 @@ export class CreateOrderItemDto {
   @IsOptional()
   @IsNumber()
   public conversionRatio?: number;
-
 
   @AutoMap()
   @IsOptional()

@@ -1,6 +1,3 @@
-//src/services/orderitem.service.ts
-
-
 import { Service } from 'typedi';
 import { OrderItemRepository } from '@/repositories/orderitem.repository';
 import { HttpException } from '@/exceptions/HttpException';
@@ -46,6 +43,28 @@ export class OrderItemService {
     } catch (error) {
       console.error('Error in OrderItemService while fetching order item by ID:', error);
       throw new HttpException(500, 'Failed to fetch order item');
+    }
+  }
+
+  // Get order items by product ID
+  async getByProductId(productId: number): Promise<OrderItemDto[]> {
+    try {
+      const orderItems = await this.orderItemRepository.getOrderItemsByProductId(productId);
+      return this.mapperManager.mapper.mapArray(orderItems, OrderItem, OrderItemDto);
+    } catch (error) {
+      console.error(`Error in OrderItemService while fetching order items by product ID ${productId}:`, error);
+      throw new HttpException(500, 'Failed to fetch order items by product ID');
+    }
+  }
+
+  // Get order items by order ID
+  async getByOrderId(orderId: number): Promise<OrderItemDto[]> {
+    try {
+      const orderItems = await this.orderItemRepository.getOrderItemsByOrderId(orderId);
+      return this.mapperManager.mapper.mapArray(orderItems, OrderItem, OrderItemDto);
+    } catch (error) {
+      console.error(`Error in OrderItemService while fetching order items by order ID ${orderId}:`, error);
+      throw new HttpException(500, 'Failed to fetch order items by order ID');
     }
   }
 

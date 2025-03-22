@@ -1,3 +1,5 @@
+//src/services/location.service.ts
+
 import { Service } from 'typedi';
 import { LocationsRepository } from '@/repositories/location.repository';
 import { HttpException } from '@/exceptions/HttpException';
@@ -18,12 +20,12 @@ export class LocationsService {
   ) {}
 
   // Get all locations with pagination (including total count)
-  async findAll(page: number = 1, pageSize: number = 10): Promise<{ total: number; locations: LocationListResponseDto[] }> {
+  async findAll(page: number = 1, pageSize: number = 100): Promise<{ total: number; locations: LocationListResponseDto[] }> {
     try {
       const { total, locations } = await this.locationsRepository.getAllLocations(page, pageSize);
       return { 
         total, 
-        locations: locations.map((location) =>
+        locations: locations.map(location =>
           this.autoMapper.mapper.map(location, Location, LocationListResponseDto)
         ),
       };
@@ -36,6 +38,8 @@ export class LocationsService {
   // Get a location by ID
   async getLocationById(locationId: number): Promise<LocationListResponseDto> {
     try {
+      if (!locationId) throw new HttpException(400, 'Invalid location ID');
+      
       const location = await this.locationsRepository.getLocationById(locationId);
       return this.autoMapper.mapper.map(location, Location, LocationListResponseDto);
     } catch (error) {
@@ -47,10 +51,10 @@ export class LocationsService {
   // Create a new location
   async createLocation(createLocationDto: CreateLocationDto): Promise<LocationListResponseDto> {
     try {
-      if (typeof createLocationDto.latitude === 'number') {
+      if (createLocationDto.latitude != null) {
         createLocationDto.latitude = parseFloat(createLocationDto.latitude.toFixed(12));
       }
-      if (typeof createLocationDto.longitude === 'number') {
+      if (createLocationDto.longitude != null) {
         createLocationDto.longitude = parseFloat(createLocationDto.longitude.toFixed(12));
       }
 
@@ -65,10 +69,12 @@ export class LocationsService {
   // Update a location by ID
   async updateLocationById(locationId: number, updateLocationDto: UpdateLocationDto): Promise<LocationListResponseDto> {
     try {
-      if (typeof updateLocationDto.latitude === 'number') {
+      if (!locationId) throw new HttpException(400, 'Invalid location ID');
+      
+      if (updateLocationDto.latitude != null) {
         updateLocationDto.latitude = parseFloat(updateLocationDto.latitude.toFixed(12));
       }
-      if (typeof updateLocationDto.longitude === 'number') {
+      if (updateLocationDto.longitude != null) {
         updateLocationDto.longitude = parseFloat(updateLocationDto.longitude.toFixed(12));
       }
 
@@ -83,6 +89,8 @@ export class LocationsService {
   // Delete a location by ID
   async deleteLocationById(locationId: number): Promise<{ message: string }> {
     try {
+      if (!locationId) throw new HttpException(400, 'Invalid location ID');
+      
       await this.locationsRepository.deleteLocationById(locationId);
       return { message: 'Location deleted successfully' };
     } catch (error) {

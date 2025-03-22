@@ -21,7 +21,7 @@ export class CategoryDimensionController {
   })
   async getAllCategoryDimensions(
     @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 10
+    @QueryParam('pageSize', { required: false }) pageSize: number = 100
   ): Promise<{ categoryDimensions: CategoryDimensionResponseDto[], totalCount: number }> {
     // Validate page and pageSize
     if (page <= 0) throw new HttpException(400, 'Page number must be greater than 0');

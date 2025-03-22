@@ -22,7 +22,7 @@ export class CategoryTypeController {
   })
   async getCategoryTypes(
     @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 10
+    @QueryParam('pageSize', { required: false }) pageSize: number = 100
   ): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
     try {
       const { categoryTypes, totalCount } = await this.categoryTypeService.getCategoryTypes(page, pageSize);

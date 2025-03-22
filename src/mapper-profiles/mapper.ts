@@ -34,6 +34,7 @@ import { razorpayOrderProfile } from './razorpayorder.profile';
 import { userDetailProfile } from './userdetail.profile';
 import { userAddressProfile } from './useraddress.profile';
 import { userSessionProfile } from './user-session.mapper.profile';
+import { notificationProfile } from './notifications.profile';
 
 
 // #endregion
@@ -91,6 +92,7 @@ export class AutoMapperManager {
     addProfile(this.mapper,userDetailProfile);
     addProfile(this.mapper,userAddressProfile);
     addProfile(this.mapper,userSessionProfile);
+    addProfile(this.mapper,notificationProfile);
 
      
       

@@ -7,7 +7,6 @@ import { UserRegistrationService } from '@/services/userregistration.service';
 import { CreateUserRegistrationDto, UpdateUserRegistrationDto, UserRegistrationResponseDto } from '@/dtos/userregistration.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
-import { logger } from '@/utils/logger';  
 
 @Service()
 @JsonController('/user-registration')
@@ -22,7 +21,7 @@ export class UserRegistrationController {
   })
   async getAllUserRegistrations(
     @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 10
+    @QueryParam('pageSize', { required: false }) pageSize: number = 100
   ): Promise<{ userRegistrations: UserRegistrationResponseDto[], totalCount: number }> {
     try {
       // Basic validation for pagination
@@ -33,7 +32,6 @@ export class UserRegistrationController {
       const { userRegistrations, totalCount } = await this.userRegistrationService.getAllUserRegistrations(page, pageSize);
       return { userRegistrations, totalCount };
     } catch (error) {
-      logger.error(`Error in getAllUserRegistrations controller: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error retrieving user registrations: ${error.message}`);
     }
   }
@@ -54,7 +52,6 @@ export class UserRegistrationController {
       }
       return userRegistration;
     } catch (error) {
-      logger.error(`Error in getUserRegistrationById controller for user registration ID ${userRegistrationId}: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error retrieving user registration: ${error.message}`);
     }
   }
@@ -73,7 +70,6 @@ export class UserRegistrationController {
       const newUserRegistration = await this.userRegistrationService.createUserRegistration(createUserRegistrationDto);
       return newUserRegistration;
     } catch (error) {
-      logger.error(`Error in createUserRegistration controller: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error creating user registration: ${error.message}`);
     }
   }
@@ -96,7 +92,6 @@ export class UserRegistrationController {
       }
       return updatedUserRegistration;
     } catch (error) {
-      logger.error(`Error in updateUserRegistrationById controller for user registration ID ${userRegistrationId}: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error updating user registration: ${error.message}`);
     }
   }
@@ -117,7 +112,6 @@ export class UserRegistrationController {
       }
       return { message: 'User registration deleted successfully' };
     } catch (error) {
-      logger.error(`Error in deleteUserRegistrationById controller for user registration ID ${userRegistrationId}: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error deleting user registration: ${error.message}`);
     }
   }
@@ -138,7 +132,6 @@ export class UserRegistrationController {
       }
       return updatedUserRegistration;
     } catch (error) {
-      logger.error(`Error in incrementOtpSent controller for user registration ID ${userRegistrationId}: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error incrementing OTP sent: ${error.message}`);
     }
   }
@@ -159,7 +152,6 @@ export class UserRegistrationController {
       }
       return updatedUserRegistration;
     } catch (error) {
-      logger.error(`Error in incrementOtpTried controller for user registration ID ${userRegistrationId}: ${error.message}`, { stack: error.stack });
       throw new HttpException(500, `Error incrementing OTP tried: ${error.message}`);
     }
   }

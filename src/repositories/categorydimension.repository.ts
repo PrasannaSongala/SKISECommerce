@@ -9,7 +9,7 @@ export class CategoryDimensionRepository {
   // Retrieve all CategoryDimensions with pagination and join with CategoryType
   public async getAllCategoryDimensions(
     page: number = 1,
-    pageSize: number = 10
+    pageSize: number = 100
   ): Promise<{ categoryDimensions: CategoryDimension[], totalCount: number }> {
     try {
       const categoryDimensions = await CategoryDimension.findAll({

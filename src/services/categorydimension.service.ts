@@ -15,7 +15,7 @@ export class CategoryDimensionService {
   ) {}
 
   // Get all category dimensions with pagination (includes join with CategoryType)
-  async findAll(page: number = 1, pageSize: number = 10): Promise<{ categoryDimensions: CategoryDimensionResponseDto[], totalCount: number }> {
+  async findAll(page: number = 1, pageSize: number = 100): Promise<{ categoryDimensions: CategoryDimensionResponseDto[], totalCount: number }> {
     try {
       const { categoryDimensions, totalCount } = await this.categoryDimensionRepository.getAllCategoryDimensions(page, pageSize);
       const categoryDimensionDtos = categoryDimensions.map(categoryDimension =>

@@ -21,7 +21,7 @@ export class BrandListController {
   })
   async getAllBrands(
     @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 10
+    @QueryParam('pageSize', { required: false }) pageSize: number = 100
   ): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
     try {
       const { brands, totalCount } = await this.brandListService.findAll(page, pageSize);

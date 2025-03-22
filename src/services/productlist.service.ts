@@ -1,3 +1,5 @@
+//src/services/productlist.service.ts
+
 import { Service } from 'typedi';
 import { ProductListRepository } from '@/repositories/productlist.repository';
 import { HttpException } from '@/exceptions/HttpException';
@@ -26,30 +28,32 @@ export class ProductListService {
     }
   }
 
-  // Fetch all products with pagination
+  // Fetch all products with pagination and search
   public async getAll(
     locationId?: number,
     categoryId?: number,
     brandId?: number,
     isActive?: boolean,
-    limit: number = 10,
+    search?: string,
+    limit: number = 100,
     offset: number = 0
   ): Promise<ProductListResponseDto[]> {
     try {
-      // Ensure pagination values are correct
+      // pagination values are 
       if (limit <= 0 || offset < 0) {
         throw new HttpException(400, 'Invalid pagination parameters');
       }
 
-      const result = await this.productListRepository.getAllProducts(locationId, categoryId, brandId, isActive, offset, limit);
+      const result = await this.productListRepository.getAllProducts(locationId, categoryId, brandId, isActive, search, offset, limit);
 
       // Map the products to response DTO
       return this.mapperManager.mapper.mapArray(result.products, ProductList, ProductListResponseDto);
     } catch (error) {
-      console.error(`Error in ProductListService.getAll: ${error.message}`, { error, locationId, categoryId, brandId, isActive, limit, offset });
+      console.error(`Error in ProductListService.getAll: ${error.message}`, { error, locationId, categoryId, brandId, isActive, search, limit, offset });
       throw new HttpException(500, `Failed to fetch products: ${error.message}`);
     }
   }
+
 
   // Get product by ID
   async getById(productId: number): Promise<ProductResponseDto> {

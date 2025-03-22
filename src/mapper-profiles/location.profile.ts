@@ -1,3 +1,5 @@
+//src/mapper-profiles/location.profile.ts
+
 import { LocationDto, CreateLocationDto, UpdateLocationDto, LocationListResponseDto } from '@/dtos/location.dto';
 import locations from '@/models/location';
 import { MappingProfile, createMap, forMember, mapFrom } from '@automapper/core';

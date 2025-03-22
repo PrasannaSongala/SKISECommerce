@@ -20,7 +20,7 @@ export class UserRegistrationService {
    * @param pageSize - Number of records per page (default: 10).
    * @returns Paginated user registrations and total count.
    */
-  async getAllUserRegistrations(page: number = 1, pageSize: number = 10): Promise<{ userRegistrations: UserRegistrationResponseDto[], totalCount: number }> {
+  async getAllUserRegistrations(page: number = 1, pageSize: number = 100): Promise<{ userRegistrations: UserRegistrationResponseDto[], totalCount: number }> {
     try {
       const { userRegistrations, totalCount } = await this.userRegistrationRepository.getAllUserRegistrations(page, pageSize);
       const userRegistrationDtos = userRegistrations.map(userRegistration =>
