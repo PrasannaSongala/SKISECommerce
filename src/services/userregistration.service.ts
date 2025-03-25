@@ -4,7 +4,6 @@ import { Service } from 'typedi';
 import { UserRegistrationRepository } from '@/repositories/userregistration.repository';
 import { HttpException } from '@/exceptions/HttpException';
 import { AutoMapperManager } from '@/mapper-profiles/mapper';
-import { UserRegistrationDto, CreateUserRegistrationDto, UpdateUserRegistrationDto, UserRegistrationResponseDto } from '@/dtos/userregistration.dto';
 import UserRegistration from '@/models/userRegistration';
 
 @Service()
@@ -14,6 +13,7 @@ export class UserRegistrationService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
+  // Get a user registration by mobile number
   async getLookUpUser(mobileNumber: string): Promise<UserRegistration | null> {
     try {
       const user = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
@@ -26,7 +26,8 @@ export class UserRegistrationService {
     }
   }
 
-  async createLookUpUser(mobileNumber: string, otp: number): Promise<UserRegistration> {
+  // Create a new user registration
+  async createLookUpUser(mobileNumber: string, otp: string): Promise<UserRegistration> {
     try {
       const existingUser = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
       if (existingUser) {
@@ -38,6 +39,7 @@ export class UserRegistrationService {
     }
   }
 
+  // Delete a user registration by mobile number
   async deleteLookUpUser(mobileNumber: string): Promise<boolean> {
     try {
       const deleted = await this.userRegistrationRepository.deleteLookUpUser(mobileNumber);
@@ -50,6 +52,7 @@ export class UserRegistrationService {
     }
   }
 
+  // Update OTP sent counter
   async updateOtpSentCount(mobileNumber: string): Promise<void> {
     try {
       const user = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
@@ -62,6 +65,7 @@ export class UserRegistrationService {
     }
   }
 
+  // Update OTP tried counter
   async updateOtpTriedCount(mobileNumber: string): Promise<void> {
     try {
       const user = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
@@ -74,6 +78,33 @@ export class UserRegistrationService {
     }
   }
 
+  // Check if OTP has expired
+  async isOtpExpired(mobileNumber: string): Promise<boolean> {
+    try {
+      const expired = await this.userRegistrationRepository.isOtpExpired(mobileNumber);
+      if (expired) {
+        throw new HttpException(400, `OTP for mobile number ${mobileNumber} has expired.`);
+      }
+      return false;
+    } catch (error) {
+      throw new HttpException(500, `Error checking OTP expiry for mobile number ${mobileNumber}: ${error.message}`);
+    }
+  }
+
+  // Check if OTP retry limit is exceeded
+  async isOtpRetryLimitExceeded(mobileNumber: string): Promise<boolean> {
+    try {
+      const exceeded = await this.userRegistrationRepository.isOtpRetryLimitExceeded(mobileNumber);
+      if (exceeded) {
+        throw new HttpException(400, `OTP retry limit exceeded for mobile number ${mobileNumber}.`);
+      }
+      return false;
+    } catch (error) {
+      throw new HttpException(500, `Error checking OTP retry limit for mobile number ${mobileNumber}: ${error.message}`);
+    }
+  }
+
+  // Retrieve all lookup users with pagination
   async getAllLookUpUser(limit: number, offset: number): Promise<UserRegistration[]> {
     try {
       const users = await this.userRegistrationRepository.getAllLookUpUser(limit, offset);

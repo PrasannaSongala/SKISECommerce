@@ -30,9 +30,11 @@ export class UserRegistrationRepository {
   }
 
   // Create a new lookup user
-  public async createLookUpUser(mobileNumber: string, otp: number): Promise<UserRegistration> {
+  public async createLookUpUser(mobileNumber: string, otp: string): Promise<UserRegistration> {
     try {
-      return await UserRegistration.create({ mobileNumber, otp });
+      // Generate OTP expiry (e.g., 10 minutes from now)
+      const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes expiry
+      return await UserRegistration.create({ mobileNumber, otp, otpExpiry });
     } catch (error) {
       throw new HttpException(500, `Error creating lookup user: ${error.message}`);
     }
@@ -63,6 +65,31 @@ export class UserRegistrationRepository {
       await UserRegistration.increment('numberOfOtpTried', { where: { mobileNumber } });
     } catch (error) {
       throw new HttpException(500, `Error incrementing OTP tried count: ${error.message}`);
+    }
+  }
+
+  // Check if OTP is expired for a user
+  public async isOtpExpired(mobileNumber: string): Promise<boolean> {
+    try {
+      const user = await UserRegistration.findOne({ where: { mobileNumber } });
+      if (!user) throw new HttpException(404, 'User not found');
+      
+      const currentTime = new Date();
+      return user.otpExpiry ? currentTime > new Date(user.otpExpiry) : false;
+    } catch (error) {
+      throw new HttpException(500, `Error checking OTP expiry: ${error.message}`);
+    }
+  }
+
+  // Check if OTP retry limit exceeded
+  public async isOtpRetryLimitExceeded(mobileNumber: string): Promise<boolean> {
+    try {
+      const user = await UserRegistration.findOne({ where: { mobileNumber } });
+      if (!user) throw new HttpException(404, 'User not found');
+      
+      return user.numberOfOtpTried >= 5; // If OTP tried attempts exceed or equal to 5
+    } catch (error) {
+      throw new HttpException(500, `Error checking OTP retry limit: ${error.message}`);
     }
   }
 

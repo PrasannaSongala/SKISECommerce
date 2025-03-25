@@ -1,8 +1,23 @@
-import { Model, DataTypes } from 'sequelize';
+//src/models/userLogin.ts
+
+import { Model, DataTypes, Optional } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
 import User from './user'; 
 
-class UserLogin extends Model {
+// Defining the attributes that are required for UserLogin model
+interface UserLoginAttributes {
+  userName: string;
+  password: string;
+  salt: string;
+  createdAt: Date;
+  updatedAt: Date;
+  userId: string;
+}
+
+// Defining the creation attributes that are optional (used when creating a new record)
+interface UserLoginCreationAttributes extends Optional<UserLoginAttributes, 'createdAt' | 'updatedAt'> {}
+
+class UserLogin extends Model<UserLoginAttributes, UserLoginCreationAttributes> implements UserLoginAttributes {
   userName!: string;
   password!: string;
   salt!: string;
@@ -13,9 +28,9 @@ class UserLogin extends Model {
 
 UserLogin.init(
   {
-    userId: {  // ✅ Explicitly setting userId as Primary Key
+    userId: {
       type: DataTypes.UUID,
-      primaryKey: true, // ✅ THIS FIXES THE ISSUE
+      primaryKey: true,
       allowNull: false,
     },
     userName: {
@@ -25,7 +40,7 @@ UserLogin.init(
     },
     password: {
       type: DataTypes.STRING(128),
-      allowNull: true,
+      allowNull: true, 
     },
     salt: {
       type: DataTypes.STRING(100),
@@ -43,7 +58,8 @@ UserLogin.init(
   {
     sequelize: SequelizeConnection.getSequelize(),
     modelName: 'UserLogin',
-    tableName: 'userlogin', 
+    tableName: 'userlogin',
+    timestamps: true, 
   }
 );
 

@@ -63,9 +63,15 @@ export class UserRegistrationController {
   @UseBefore(validationMiddleware(CreateUserRegistrationDto))
   async createUserRegistration(
     @Param('mobileNumber') mobileNumber: string,
-    @QueryParam('otp') otp: number
+    @QueryParam('otp') otp: string // OTP should be string as per model
   ): Promise<UserRegistrationResponseDto> {
     try {
+      // Check if OTP is expired before creating a new registration
+      await this.userRegistrationService.isOtpExpired(mobileNumber);
+
+      // Check if OTP retry limit has been exceeded
+      await this.userRegistrationService.isOtpRetryLimitExceeded(mobileNumber);
+
       return await this.userRegistrationService.createLookUpUser(mobileNumber, otp);
     } catch (error) {
       throw new HttpException(500, `Error creating user registration: ${error.message}`);

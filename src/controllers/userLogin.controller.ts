@@ -1,104 +1,90 @@
 //src/controllers/userLogin.controller.ts
 
-import { JsonController, Get, Post, Put, Delete, Param, Body, UseBefore } from 'routing-controllers';
+import { JsonController, Get, Post, Put, Delete, Param, Body, QueryParam, UseBefore } from 'routing-controllers';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { Service } from 'typedi';
 import { UserLoginService } from '@/services/userLogin.service';
-import { CreateUserLoginDto, UpdateUserLoginDto, UserLoginListResponseDto } from '@/dtos/userLogin.dto';
-import { UpdateUserPasswordDto } from '@/dtos/userLogin.dto';
+import { UserLoginResponseDto, CreateUserLoginDto, UpdatePasswordDto } from '@/dtos/userLogin.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
 
 @Service()
-@JsonController('/user-logins')
+@JsonController('/user-login')
 export class UserLoginController {
   constructor(private readonly userLoginService: UserLoginService) {}
 
-  // Get user login by username
-  @Get('/username/:userName')
-  @OpenAPI({ summary: 'Get user login by username' })
-  async getUserLoginByUserName(@Param('userName') userName: string): Promise<UserLoginListResponseDto> {
+  // Get user login by userName
+  @Get('/:userName')
+  @OpenAPI({
+    summary: 'Get user login by user name',
+    description: 'Retrieve user login details based on the userName.',
+  })
+  async getUserLoginByUserName(@Param('userName') userName: string): Promise<UserLoginResponseDto> {
     try {
-      return await this.userLoginService.getUserLoginByUserName(userName);
+      const userLogin = await this.userLoginService.getUserLogin(userName);
+      if (!userLogin) {
+        throw new HttpException(404, `User login with username ${userName} not found.`);
+      }
+      return userLogin;
     } catch (error) {
-      console.error(error);
-      throw new HttpException(error.status || 500, error.message);
+      throw new HttpException(500, `Error retrieving user login: ${error.message}`);
     }
   }
 
-  // Get user login by user ID
-@Get('/userId/:userId')
-@OpenAPI({ summary: 'Get user login by userId' })
-async getUserLoginByUserId(@Param('userId') userId: string): Promise<UserLoginListResponseDto> {
+  // Create a new user login
+  @Post('/')
+@OpenAPI({
+  summary: 'Create a new user login',
+  description: 'Creates a new user login with the given userName, password, and userId.',
+})
+@UseBefore(validationMiddleware(CreateUserLoginDto))
+async createUserLogin(
+  @Body() createUserLoginDto: CreateUserLoginDto
+): Promise<UserLoginResponseDto> {
   try {
-    const userLogin = await this.userLoginService.getUserLoginByUserId(userId);
-
-    if (!userLogin) {
-      throw new HttpException(404, 'User login not found');
-    }
-
-    return userLogin;
+    const { userName, password, salt, userId } = createUserLoginDto;
+    return await this.userLoginService.createUserLogin(userName, password, salt, userId);  // 4 arguments
   } catch (error) {
-    console.error(`Error retrieving user login by userId (${userId}):`, error);
-    throw new HttpException(error.status || 500, error.message || 'Internal server error');
+    throw new HttpException(500, `Error creating user login: ${error.message}`);
   }
 }
 
 
-  // Create a new user login
-  @Post('')
-  @OpenAPI({ summary: 'Create a new user login' })
-  @UseBefore(validationMiddleware(CreateUserLoginDto))
-  async createUserLogin(@Body() createUserLoginDto: CreateUserLoginDto): Promise<UserLoginListResponseDto> {
-    try {
-      return await this.userLoginService.createUserLogin(createUserLoginDto);
-    } catch (error) {
-      console.error(error);
-      throw new HttpException(error.status || 500, error.message);
-    }
+// Update password for user login
+@Put('/:userName')
+@OpenAPI({
+  summary: 'Update user login password',
+  description: 'Updates the password for an existing user login.',
+})
+@UseBefore(validationMiddleware(UpdatePasswordDto))
+async updatePassword(
+  @Param('userName') userName: string,
+  @Body() updatePasswordDto: UpdatePasswordDto
+): Promise<UserLoginResponseDto> {
+  try {
+    const { password, salt } = updatePasswordDto;
+    return await this.userLoginService.updatePassword(userName, password, salt);  // 3 arguments
+  } catch (error) {
+    throw new HttpException(500, `Error updating password: ${error.message}`);
   }
+}
 
-  // Update user login
-  @Put('/:userName')
-  @OpenAPI({ summary: 'Update user login' })
-  @UseBefore(validationMiddleware(UpdateUserLoginDto))
-  async updateUserLogin(
-    @Param('userName') userName: string,
-    @Body() updateUserLoginDto: UpdateUserLoginDto
-  ): Promise<UserLoginListResponseDto> {
-    try {
-      return await this.userLoginService.updateUserLogin(userName, updateUserLoginDto);
-    } catch (error) {
-      console.error(error);
-      throw new HttpException(error.status || 500, error.message);
-    }
-  }
 
-  // Update user password
-  @Put('/:userName/password')
-  @OpenAPI({ summary: 'Update user password' })
-  @UseBefore(validationMiddleware(UpdateUserPasswordDto))
-  async updateUserPassword(
-    @Param('userName') userName: string,
-    @Body() body: UpdateUserPasswordDto
-  ): Promise<boolean> {
-    try {
-      return await this.userLoginService.updateUserPassword(userName, body.password, body.salt);
-    } catch (error) {
-      console.error(error);
-      throw new HttpException(error.status || 500, error.message);
-    }
-  }
-
-  // Delete user login
+  // Delete user login by userName
   @Delete('/:userName')
-  @OpenAPI({ summary: 'Delete user login' })
+  @OpenAPI({
+    summary: 'Delete user login',
+    description: 'Deletes the user login for the given userName.',
+  })
   async deleteUserLogin(@Param('userName') userName: string): Promise<{ message: string }> {
     try {
-      return await this.userLoginService.deleteUserLogin(userName);
+      const deleted = await this.userLoginService.deleteUserLogin(userName);
+      if (!deleted) {
+        throw new HttpException(404, `User login with username ${userName} not found.`);
+      }
+      return { message: 'User login deleted successfully' };
     } catch (error) {
-      console.error(error);
-      throw new HttpException(error.status || 500, error.message);
+      throw new HttpException(500, `Error deleting user login: ${error.message}`);
     }
   }
 }

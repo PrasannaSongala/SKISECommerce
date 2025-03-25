@@ -7,6 +7,7 @@ class UserRegistration extends Model {
   id!: number;
   mobileNumber!: string | null;
   otp!: string | null;
+  otpExpiry!: Date | null;
   numberOfOtpSent!: number;
   numberOfOtpTried!: number;
   createdAt!: Date;
@@ -23,19 +24,23 @@ UserRegistration.init(
     mobileNumber: {
       type: DataTypes.STRING(15),
       allowNull: true,
-      unique: true, 
+      unique: true,
       validate: {
         is: /^\d+$/, // Ensures only numeric values
         len: [10, 15], 
       },
     },
     otp: {
-      type: DataTypes.STRING(6), // Changed to string to avoid leading zero truncation
+      type: DataTypes.STRING(6), 
       allowNull: true,
       validate: {
         isNumeric: true,
-        len: [6, 6], // Ensure OTP is exactly 6 digits
+        len: [6, 6], 
       },
+    },
+    otpExpiry: {
+      type: DataTypes.DATE,
+      allowNull: true, 
     },
     numberOfOtpSent: {
       type: DataTypes.INTEGER,
@@ -47,7 +52,7 @@ UserRegistration.init(
       allowNull: false,
       defaultValue: 0,
       validate: {
-        max: 5, // Optional: Limit OTP retry attempts
+        max: 5, // Limit OTP retry attempts to 5
       },
     },
     createdAt: {
@@ -68,6 +73,12 @@ UserRegistration.init(
     hooks: {
       beforeUpdate: (user) => {
         user.updatedAt = new Date();
+      },
+      beforeCreate: (user) => {
+        // Optionally, set OTP expiration (e.g., 10 minutes from now)
+        if (user.otp && !user.otpExpiry) {
+          user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes expiry
+        }
       },
     },
   }
