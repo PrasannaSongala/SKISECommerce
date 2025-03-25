@@ -1,8 +1,3 @@
-
-
-
-//src/models/userLogin.ts
-
 import { Model, DataTypes } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
 import User from './user'; 
@@ -18,10 +13,15 @@ class UserLogin extends Model {
 
 UserLogin.init(
   {
+    userId: {  // ✅ Explicitly setting userId as Primary Key
+      type: DataTypes.UUID,
+      primaryKey: true, // ✅ THIS FIXES THE ISSUE
+      allowNull: false,
+    },
     userName: {
       type: DataTypes.STRING(50),
-      primaryKey: true,
       allowNull: false,
+      unique: true,
     },
     password: {
       type: DataTypes.STRING(128),
@@ -39,14 +39,6 @@ UserLogin.init(
       type: DataTypes.DATE,
       defaultValue: DataTypes.NOW,
     },
-    userId: {
-      type: DataTypes.STRING(36),
-      references: {
-        model: 'user', // Foreign key relation to User model
-        key: 'id',
-      },
-      allowNull: true,
-    },
   },
   {
     sequelize: SequelizeConnection.getSequelize(),
@@ -55,7 +47,8 @@ UserLogin.init(
   }
 );
 
-//  between UserLogin and User
+// Define Associations
 UserLogin.belongsTo(User, { foreignKey: 'userId' });
+User.hasMany(UserLogin, { foreignKey: 'userId' });
 
 export default UserLogin;

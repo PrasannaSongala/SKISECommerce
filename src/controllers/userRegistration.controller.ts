@@ -1,10 +1,10 @@
 //src/controllers/userRegistration.controller.ts
 
-import { JsonController, Get, Post, Put, Delete, Param, Body, QueryParam, UseBefore } from 'routing-controllers';
+import { JsonController, Get, Post, Put, Delete, Param, QueryParam, UseBefore } from 'routing-controllers';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { Service } from 'typedi';
 import { UserRegistrationService } from '@/services/userregistration.service';
-import { CreateUserRegistrationDto, UpdateUserRegistrationDto, UserRegistrationResponseDto } from '@/dtos/userregistration.dto';
+import { CreateUserRegistrationDto, UserRegistrationResponseDto } from '@/dtos/userregistration.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
 
@@ -17,38 +17,36 @@ export class UserRegistrationController {
   @Get('')
   @OpenAPI({
     summary: 'Get all user registrations',
-    description: 'Returns a list of all user registrations, optionally filtered by page and page size.',
+    description: 'Returns a list of all user registrations with pagination support.',
   })
   async getAllUserRegistrations(
-    @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 100
-  ): Promise<{ userRegistrations: UserRegistrationResponseDto[], totalCount: number }> {
+    @QueryParam('limit', { required: false }) limit: number = 100,
+    @QueryParam('offset', { required: false }) offset: number = 0
+  ): Promise<UserRegistrationResponseDto[]> {
     try {
-      // Basic validation for pagination
-      if (page <= 0 || pageSize <= 0) {
-        throw new HttpException(400, 'Page and Page Size must be greater than zero');
+      if (limit <= 0 || offset < 0) {
+        throw new HttpException(400, 'Limit must be greater than zero and offset must be zero or positive.');
       }
 
-      const { userRegistrations, totalCount } = await this.userRegistrationService.getAllUserRegistrations(page, pageSize);
-      return { userRegistrations, totalCount };
+      return await this.userRegistrationService.getAllLookUpUser(limit, offset);
     } catch (error) {
       throw new HttpException(500, `Error retrieving user registrations: ${error.message}`);
     }
   }
 
-  // Get a user registration by ID
-  @Get('/:id')
+  // Get a user registration by mobile number
+  @Get('/:mobileNumber')
   @OpenAPI({
-    summary: 'Get a user registration by ID',
-    description: 'Returns details of a specific user registration by its ID',
+    summary: 'Get user registration by mobile number',
+    description: 'Retrieves user registration details based on mobile number.',
   })
-  async getUserRegistrationById(
-    @Param('id') userRegistrationId: number
+  async getUserRegistrationByMobile(
+    @Param('mobileNumber') mobileNumber: string
   ): Promise<UserRegistrationResponseDto> {
     try {
-      const userRegistration = await this.userRegistrationService.getUserRegistrationById(userRegistrationId);
+      const userRegistration = await this.userRegistrationService.getLookUpUser(mobileNumber);
       if (!userRegistration) {
-        throw new HttpException(404, `User registration with ID ${userRegistrationId} not found`);
+        throw new HttpException(404, `User with mobile number ${mobileNumber} not found.`);
       }
       return userRegistration;
     } catch (error) {
@@ -57,58 +55,36 @@ export class UserRegistrationController {
   }
 
   // Create a new user registration
-  @Post('')
+  @Post('/:mobileNumber')
   @OpenAPI({
     summary: 'Create a new user registration',
-    description: 'Creates a new user registration and returns the created user registration details',
+    description: 'Creates a new user registration by mobile number and OTP.',
   })
-  @UseBefore(validationMiddleware(CreateUserRegistrationDto))  // Using validation middleware
+  @UseBefore(validationMiddleware(CreateUserRegistrationDto))
   async createUserRegistration(
-    @Body() createUserRegistrationDto: CreateUserRegistrationDto
+    @Param('mobileNumber') mobileNumber: string,
+    @QueryParam('otp') otp: number
   ): Promise<UserRegistrationResponseDto> {
     try {
-      const newUserRegistration = await this.userRegistrationService.createUserRegistration(createUserRegistrationDto);
-      return newUserRegistration;
+      return await this.userRegistrationService.createLookUpUser(mobileNumber, otp);
     } catch (error) {
       throw new HttpException(500, `Error creating user registration: ${error.message}`);
     }
   }
 
-  // Update an existing user registration by ID
-  @Put('/:id')
+  // Delete a user registration by mobile number
+  @Delete('/:mobileNumber')
   @OpenAPI({
-    summary: 'Update a user registration by ID',
-    description: 'Updates the details of a specific user registration by its ID',
+    summary: 'Delete a user registration',
+    description: 'Deletes a user registration using the mobile number.',
   })
-  @UseBefore(validationMiddleware(UpdateUserRegistrationDto))  // Using validation middleware
-  async updateUserRegistrationById(
-    @Param('id') userRegistrationId: number,
-    @Body() updateUserRegistrationDto: UpdateUserRegistrationDto
-  ): Promise<UserRegistrationResponseDto> {
-    try {
-      const updatedUserRegistration = await this.userRegistrationService.updateUserRegistrationById(userRegistrationId, updateUserRegistrationDto);
-      if (!updatedUserRegistration) {
-        throw new HttpException(404, `User registration with ID ${userRegistrationId} not found`);
-      }
-      return updatedUserRegistration;
-    } catch (error) {
-      throw new HttpException(500, `Error updating user registration: ${error.message}`);
-    }
-  }
-
-  // Delete a user registration by ID
-  @Delete('/:id')
-  @OpenAPI({
-    summary: 'Delete a user registration by ID',
-    description: 'Deletes a specific user registration by its ID',
-  })
-  async deleteUserRegistrationById(
-    @Param('id') userRegistrationId: number
+  async deleteUserRegistration(
+    @Param('mobileNumber') mobileNumber: string
   ): Promise<{ message: string }> {
     try {
-      const deleted = await this.userRegistrationService.deleteUserRegistrationById(userRegistrationId);
+      const deleted = await this.userRegistrationService.deleteLookUpUser(mobileNumber);
       if (!deleted) {
-        throw new HttpException(404, `User registration with ID ${userRegistrationId} not found`);
+        throw new HttpException(404, `User with mobile number ${mobileNumber} not found or already deleted.`);
       }
       return { message: 'User registration deleted successfully' };
     } catch (error) {
@@ -117,42 +93,36 @@ export class UserRegistrationController {
   }
 
   // Increment OTP sent counter
-  @Put('/:id/increment-otp-sent')
+  @Put('/:mobileNumber/increment-otp-sent')
   @OpenAPI({
     summary: 'Increment OTP sent counter',
-    description: 'Increments the OTP sent counter for a specific user registration by its ID',
+    description: 'Increments the OTP sent counter for the given mobile number.',
   })
   async incrementOtpSent(
-    @Param('id') userRegistrationId: number
-  ): Promise<UserRegistrationResponseDto> {
+    @Param('mobileNumber') mobileNumber: string
+  ): Promise<{ message: string }> {
     try {
-      const updatedUserRegistration = await this.userRegistrationService.incrementOtpSent(userRegistrationId);
-      if (!updatedUserRegistration) {
-        throw new HttpException(404, `User registration with ID ${userRegistrationId} not found`);
-      }
-      return updatedUserRegistration;
+      await this.userRegistrationService.updateOtpSentCount(mobileNumber);
+      return { message: 'OTP sent count incremented successfully' };
     } catch (error) {
-      throw new HttpException(500, `Error incrementing OTP sent: ${error.message}`);
+      throw new HttpException(500, `Error incrementing OTP sent count: ${error.message}`);
     }
   }
 
   // Increment OTP tried counter
-  @Put('/:id/increment-otp-tried')
+  @Put('/:mobileNumber/increment-otp-tried')
   @OpenAPI({
     summary: 'Increment OTP tried counter',
-    description: 'Increments the OTP tried counter for a specific user registration by its ID',
+    description: 'Increments the OTP tried counter for the given mobile number.',
   })
   async incrementOtpTried(
-    @Param('id') userRegistrationId: number
-  ): Promise<UserRegistrationResponseDto> {
+    @Param('mobileNumber') mobileNumber: string
+  ): Promise<{ message: string }> {
     try {
-      const updatedUserRegistration = await this.userRegistrationService.incrementOtpTried(userRegistrationId);
-      if (!updatedUserRegistration) {
-        throw new HttpException(404, `User registration with ID ${userRegistrationId} not found`);
-      }
-      return updatedUserRegistration;
+      await this.userRegistrationService.updateOtpTriedCount(mobileNumber);
+      return { message: 'OTP tried count incremented successfully' };
     } catch (error) {
-      throw new HttpException(500, `Error incrementing OTP tried: ${error.message}`);
+      throw new HttpException(500, `Error incrementing OTP tried count: ${error.message}`);
     }
   }
 }

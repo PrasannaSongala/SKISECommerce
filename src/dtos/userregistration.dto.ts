@@ -27,7 +27,8 @@ export class UserRegistrationDto {
   @IsInt()
   @Min(1000)
   @Max(9999)
-  public otp?: number;
+  public otp!: string | null;  // String-based OTP
+
 
   @AutoMap()
   @IsOptional()
@@ -56,7 +57,8 @@ export class CreateUserRegistrationDto {
   @IsInt()
   @Min(1000)
   @Max(9999)
-  public otp!: number;
+  public otp!: string | null;  // String-based OTP
+
 
   @AutoMap()
   @IsOptional()
@@ -85,7 +87,8 @@ export class UpdateUserRegistrationDto {
   @IsInt()
   @Min(1000)
   @Max(9999)
-  public otp?: number;
+  public otp!: string | null;  // String-based OTP
+
 
   @AutoMap()
   @IsOptional()
@@ -114,7 +117,8 @@ export class UserRegistrationResponseDto {
 
   @AutoMap()
   @IsInt()
-  public otp!: number;
+  public otp!: string | null;  // String-based OTP
+
 
   @AutoMap()
   @IsInt()

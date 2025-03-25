@@ -6,7 +6,7 @@ import { SequelizeConnection } from './sequelize';
 class UserRegistration extends Model {
   id!: number;
   mobileNumber!: string | null;
-  otp!: number | null;
+  otp!: string | null;
   numberOfOtpSent!: number;
   numberOfOtpTried!: number;
   createdAt!: Date;
@@ -21,18 +21,20 @@ UserRegistration.init(
       primaryKey: true,
     },
     mobileNumber: {
-      type: DataTypes.STRING(255),
+      type: DataTypes.STRING(15),
       allowNull: true,
+      unique: true, 
       validate: {
-        isNumeric: true, 
+        is: /^\d+$/, // Ensures only numeric values
         len: [10, 15], 
       },
     },
     otp: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.STRING(6), // Changed to string to avoid leading zero truncation
       allowNull: true,
       validate: {
-        isInt: true, 
+        isNumeric: true,
+        len: [6, 6], // Ensure OTP is exactly 6 digits
       },
     },
     numberOfOtpSent: {
@@ -44,6 +46,9 @@ UserRegistration.init(
       type: DataTypes.INTEGER,
       allowNull: false,
       defaultValue: 0,
+      validate: {
+        max: 5, // Optional: Limit OTP retry attempts
+      },
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -53,14 +58,13 @@ UserRegistration.init(
     updatedAt: {
       type: DataTypes.DATE,
       allowNull: false,
-      defaultValue: DataTypes.NOW,
     },
   },
   {
     sequelize: SequelizeConnection.getSequelize(),
     modelName: 'UserRegistration',
     tableName: 'userregistration',
-    timestamps: false, 
+    timestamps: true, 
     hooks: {
       beforeUpdate: (user) => {
         user.updatedAt = new Date();

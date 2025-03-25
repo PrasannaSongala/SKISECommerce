@@ -20,118 +20,63 @@ export class UserRegistrationRepository {
     }
   }
 
-  // Get a user registration by ID
-  public async getUserRegistrationById(userRegistrationId: number): Promise<UserRegistration> {
+  // Get a user registration by mobile number
+  public async getLookUpUser(mobileNumber: string): Promise<UserRegistration | null> {
     try {
-      const userRegistration = await UserRegistration.findByPk(userRegistrationId);
-      if (!userRegistration) {
-        throw new HttpException(404, 'User registration not found');
-      }
-      return userRegistration;
+      return await UserRegistration.findOne({ where: { mobileNumber } });
     } catch (error) {
-      throw new HttpException(500, `Error retrieving user registration: ${error.message}`);
+      throw new HttpException(500, `Error retrieving lookup user: ${error.message}`);
     }
   }
 
-  // Create a new user registration
-  public async createUserRegistration(createUserRegistrationDto: any): Promise<UserRegistration> {
+  // Create a new lookup user
+  public async createLookUpUser(mobileNumber: string, otp: number): Promise<UserRegistration> {
     try {
-      const newUserRegistration = await UserRegistration.create(createUserRegistrationDto);
-      return newUserRegistration;
+      return await UserRegistration.create({ mobileNumber, otp });
     } catch (error) {
-      throw new HttpException(500, `Error creating user registration: ${error.message}`);
+      throw new HttpException(500, `Error creating lookup user: ${error.message}`);
     }
   }
 
-  // Update a user registration by ID
-  public async updateUserRegistrationById(userRegistrationId: number, updateUserRegistrationDto: any): Promise<UserRegistration> {
+  // Delete a lookup user by mobile number
+  public async deleteLookUpUser(mobileNumber: string): Promise<boolean> {
     try {
-      const userRegistration = await this.getUserRegistrationById(userRegistrationId);
-      const updatedUserRegistration = await userRegistration.update(updateUserRegistrationDto);
-      return updatedUserRegistration;
+      const deletedRows = await UserRegistration.destroy({ where: { mobileNumber } });
+      return deletedRows > 0;
     } catch (error) {
-      throw new HttpException(500, `Error updating user registration: ${error.message}`);
-    }
-  }
-
-  // Delete a user registration by ID
-  public async deleteUserRegistrationById(userRegistrationId: number): Promise<{ message: string }> {
-    try {
-      const userRegistration = await this.getUserRegistrationById(userRegistrationId);
-      if (!userRegistration) {
-        throw new HttpException(404, 'User registration not found');
-      }
-      await userRegistration.destroy();
-      return { message: 'Record deleted successfully' };
-    } catch (error) {
-      throw new HttpException(500, `Error deleting user registration: ${error.message}`);
+      throw new HttpException(500, `Error deleting lookup user: ${error.message}`);
     }
   }
 
   // Increment OTP sent counter
-  public async incrementOtpSent(userRegistrationId: number): Promise<UserRegistration> {
+  public async updateOtpSentCount(mobileNumber: string): Promise<void> {
     try {
-      const userRegistration = await this.getUserRegistrationById(userRegistrationId);
-      userRegistration.numberOfOtpSent += 1;
-      await userRegistration.save();
-      return userRegistration;
+      await UserRegistration.increment('numberOfOtpSent', { where: { mobileNumber } });
     } catch (error) {
-      throw new HttpException(500, `Error incrementing OTP sent: ${error.message}`);
+      throw new HttpException(500, `Error incrementing OTP sent count: ${error.message}`);
     }
   }
 
   // Increment OTP tried counter
-  public async incrementOtpTried(userRegistrationId: number): Promise<UserRegistration> {
+  public async updateOtpTriedCount(mobileNumber: string): Promise<void> {
     try {
-      const userRegistration = await this.getUserRegistrationById(userRegistrationId);
-      userRegistration.numberOfOtpTried += 1;
-      await userRegistration.save();
-      return userRegistration;
+      await UserRegistration.increment('numberOfOtpTried', { where: { mobileNumber } });
     } catch (error) {
-      throw new HttpException(500, `Error incrementing OTP tried: ${error.message}`);
+      throw new HttpException(500, `Error incrementing OTP tried count: ${error.message}`);
     }
   }
 
-  // This method will need to be adapted as there is no email verification in the current schema.
-  public async verifyEmailWithOtp(userRegistrationId: number, otp: number): Promise<UserRegistration> {
+  // Retrieve all lookup users with pagination
+  public async getAllLookUpUser(limit: number, offset: number): Promise<UserRegistration[]> {
     try {
-      const userRegistration = await this.getUserRegistrationById(userRegistrationId);
-      
-      // Simulating email verification logic without `isEmailVerified` field
-      if (userRegistration.otp !== otp) {
-        throw new HttpException(400, 'Invalid OTP');
-      }
-
-      userRegistration.otp = 0; // Clear OTP after successful verification
-      await userRegistration.save();
-      return userRegistration;
+      return await UserRegistration.findAll({
+        raw: true,
+        limit,
+        offset,
+        order: [['createdAt', 'DESC']],
+      });
     } catch (error) {
-      throw new HttpException(500, `Error verifying OTP: ${error.message}`);
+      throw new HttpException(500, `Error retrieving lookup users: ${error.message}`);
     }
-  }
-
-  // Resend OTP - now using mobileNumber for verification
-  public async resendVerificationOtp(userRegistrationId: number): Promise<UserRegistration> {
-    try {
-      const userRegistration = await this.getUserRegistrationById(userRegistrationId);
-      const newOtp = this.generateOtp();
-      userRegistration.otp = newOtp;
-      await userRegistration.save();
-      // Logic for sending OTP can be implemented here
-      await this.sendOtp(userRegistration.mobileNumber, newOtp);
-      return userRegistration;
-    } catch (error) {
-      throw new HttpException(500, `Error resending verification OTP: ${error.message}`);
-    }
-  }
-
-  // Helper method to generate a new OTP
-  private generateOtp(): number {
-    return Math.floor(100000 + Math.random() * 900000);
-  }
-
-  // Helper method to send OTP (this should be implemented in production)
-  private async sendOtp(mobileNumber: string, otp: number): Promise<void> {
-    console.log(`Sending OTP ${otp} to mobile number: ${mobileNumber}`);
   }
 }
