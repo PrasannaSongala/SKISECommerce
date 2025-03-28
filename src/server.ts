@@ -35,8 +35,8 @@ import { HomepageController } from './controllers/homepage.controller';
 import { UserDetailController } from './controllers/userdetail.controller';
 import { UserAddressController } from './controllers/useraddress.controller';
 import { UserSessionController } from './controllers/userSession.controller';
-import { UserLoginController } from './controllers/userLogin.controller';
 import notificationController from './controllers/notification.controller';
+import { UserLoginController } from './controllers/userLogin.controller';
 
 const controllers = [BrandListController,UserController,UserRegistrationController,
                      LocationsController,SettingsController,CategoryTypeController,

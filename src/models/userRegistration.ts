@@ -26,21 +26,20 @@ UserRegistration.init(
       allowNull: true,
       unique: true,
       validate: {
-        is: /^\d+$/, // Ensures only numeric values
-        len: [10, 15], 
+        isNumeric: true, //  only numeric values
+        len: [10, 15], //  length is between 10 and 15
       },
     },
     otp: {
-      type: DataTypes.STRING(6), 
+      type: DataTypes.STRING(6),
       allowNull: true,
       validate: {
-        isNumeric: true,
-        len: [6, 6], 
+        len: [6, 6], //  exactly 6 characters
       },
     },
     otpExpiry: {
       type: DataTypes.DATE,
-      allowNull: true, 
+      allowNull: true,
     },
     numberOfOtpSent: {
       type: DataTypes.INTEGER,
@@ -60,27 +59,12 @@ UserRegistration.init(
       allowNull: false,
       defaultValue: DataTypes.NOW,
     },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
   },
   {
     sequelize: SequelizeConnection.getSequelize(),
     modelName: 'UserRegistration',
     tableName: 'userregistration',
-    timestamps: true, 
-    hooks: {
-      beforeUpdate: (user) => {
-        user.updatedAt = new Date();
-      },
-      beforeCreate: (user) => {
-        // Optionally, set OTP expiration (e.g., 10 minutes from now)
-        if (user.otp && !user.otpExpiry) {
-          user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes expiry
-        }
-      },
-    },
+    timestamps: true, // Automatically manages createdAt and updatedAt
   }
 );
 

@@ -1,119 +1,46 @@
+
 //src/services/userregistration.service.ts
 
-import { Service } from 'typedi';
-import { UserRegistrationRepository } from '@/repositories/userregistration.repository';
-import { HttpException } from '@/exceptions/HttpException';
-import { AutoMapperManager } from '@/mapper-profiles/mapper';
-import UserRegistration from '@/models/userRegistration';
+import { Service } from "typedi";
+import { HttpException } from "@/exceptions/HttpException";
+import { UserRegistrationRepository } from "../repositories/userregistration.repository";
+import UserRegistration from "@/models/userRegistration";
+import { generateOtp, sendOtp } from "@/utils/otpUtils"; 
 
 @Service()
 export class UserRegistrationService {
-  constructor(
-    private readonly userRegistrationRepository: UserRegistrationRepository,
-    private readonly autoMapper: AutoMapperManager
-  ) {}
+  constructor(private userRegistrationRepository: UserRegistrationRepository) {}
 
-  // Get a user registration by mobile number
-  async getLookUpUser(mobileNumber: string): Promise<UserRegistration | null> {
-    try {
-      const user = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
-      if (!user) {
-        throw new HttpException(404, `User with mobile number ${mobileNumber} not found.`);
-      }
-      return user;
-    } catch (error) {
-      throw new HttpException(500, `An error occurred while retrieving user with mobile number ${mobileNumber}: ${error.message}`);
+  async requestOtp(mobileNumber: string): Promise<string> {
+    if (!/^[0-9]{10,15}$/.test(mobileNumber)) {
+      throw new HttpException(400, "Invalid mobile number format");
     }
+
+    const existingUser = await this.userRegistrationRepository.findByMobile(mobileNumber);
+    if (!existingUser) {
+      throw new HttpException(404, "User not found");
+    }
+
+    const otp = generateOtp();
+    const otpExpiry = new Date(Date.now() + 5 * 60 * 1000); // OTP valid for 5 minutes
+    
+    //  Use mobileNumber // existingUser.id
+    await this.userRegistrationRepository.updateOtp(mobileNumber, otp, otpExpiry);
+    await sendOtp(mobileNumber, otp);
+    
+    return "OTP sent successfully";
   }
 
-  // Create a new user registration
-  async createLookUpUser(mobileNumber: string, otp: string): Promise<UserRegistration> {
-    try {
-      const existingUser = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
-      if (existingUser) {
-        throw new HttpException(409, `A user with mobile number ${mobileNumber} already exists.`);
-      }
-      return await this.userRegistrationRepository.createLookUpUser(mobileNumber, otp);
-    } catch (error) {
-      throw new HttpException(500, `Could not create user with mobile number ${mobileNumber}. Possible database issue: ${error.message}`);
+  async verifyOtp(mobileNumber: string, otp: string): Promise<boolean> {
+    if (!/^[0-9]{6}$/.test(otp)) {
+      throw new HttpException(400, "Invalid OTP format");
     }
-  }
 
-  // Delete a user registration by mobile number
-  async deleteLookUpUser(mobileNumber: string): Promise<boolean> {
-    try {
-      const deleted = await this.userRegistrationRepository.deleteLookUpUser(mobileNumber);
-      if (!deleted) {
-        throw new HttpException(404, `User with mobile number ${mobileNumber} not found or already deleted.`);
-      }
-      return deleted;
-    } catch (error) {
-      throw new HttpException(500, `Unexpected error while deleting user with mobile number ${mobileNumber}: ${error.message}`);
+    const isValid = await this.userRegistrationRepository.verifyOtp(mobileNumber, otp);
+    if (!isValid) {
+      throw new HttpException(401, "Invalid or expired OTP");
     }
-  }
-
-  // Update OTP sent counter
-  async updateOtpSentCount(mobileNumber: string): Promise<void> {
-    try {
-      const user = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
-      if (!user) {
-        throw new HttpException(404, `Cannot update OTP sent count: User with mobile number ${mobileNumber} not found.`);
-      }
-      await this.userRegistrationRepository.updateOtpSentCount(mobileNumber);
-    } catch (error) {
-      throw new HttpException(500, `Error updating OTP sent count for mobile number ${mobileNumber}: ${error.message}`);
-    }
-  }
-
-  // Update OTP tried counter
-  async updateOtpTriedCount(mobileNumber: string): Promise<void> {
-    try {
-      const user = await this.userRegistrationRepository.getLookUpUser(mobileNumber);
-      if (!user) {
-        throw new HttpException(404, `Cannot update OTP tried count: User with mobile number ${mobileNumber} not found.`);
-      }
-      await this.userRegistrationRepository.updateOtpTriedCount(mobileNumber);
-    } catch (error) {
-      throw new HttpException(500, `Error updating OTP tried count for mobile number ${mobileNumber}: ${error.message}`);
-    }
-  }
-
-  // Check if OTP has expired
-  async isOtpExpired(mobileNumber: string): Promise<boolean> {
-    try {
-      const expired = await this.userRegistrationRepository.isOtpExpired(mobileNumber);
-      if (expired) {
-        throw new HttpException(400, `OTP for mobile number ${mobileNumber} has expired.`);
-      }
-      return false;
-    } catch (error) {
-      throw new HttpException(500, `Error checking OTP expiry for mobile number ${mobileNumber}: ${error.message}`);
-    }
-  }
-
-  // Check if OTP retry limit is exceeded
-  async isOtpRetryLimitExceeded(mobileNumber: string): Promise<boolean> {
-    try {
-      const exceeded = await this.userRegistrationRepository.isOtpRetryLimitExceeded(mobileNumber);
-      if (exceeded) {
-        throw new HttpException(400, `OTP retry limit exceeded for mobile number ${mobileNumber}.`);
-      }
-      return false;
-    } catch (error) {
-      throw new HttpException(500, `Error checking OTP retry limit for mobile number ${mobileNumber}: ${error.message}`);
-    }
-  }
-
-  // Retrieve all lookup users with pagination
-  async getAllLookUpUser(limit: number, offset: number): Promise<UserRegistration[]> {
-    try {
-      const users = await this.userRegistrationRepository.getAllLookUpUser(limit, offset);
-      if (!users.length) {
-        throw new HttpException(404, `No users found within the given range (limit: ${limit}, offset: ${offset}).`);
-      }
-      return users;
-    } catch (error) {
-      throw new HttpException(500, `Database error while retrieving lookup users (limit: ${limit}, offset: ${offset}): ${error.message}`);
-    }
+    
+    return true;
   }
 }

@@ -40,7 +40,7 @@ UserLogin.init(
     },
     password: {
       type: DataTypes.STRING(128),
-      allowNull: true, 
+      allowNull: false, 
     },
     salt: {
       type: DataTypes.STRING(100),
