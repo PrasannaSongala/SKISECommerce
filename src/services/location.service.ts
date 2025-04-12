@@ -19,10 +19,10 @@ export class LocationsService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
-  // Get all locations with pagination (including total count)
-  async findAll(page: number = 1, pageSize: number = 100): Promise<{ total: number; locations: LocationListResponseDto[] }> {
+  // Get all locations (without pagination)
+  async findAll(): Promise<{ total: number; locations: LocationListResponseDto[] }> {
     try {
-      const { total, locations } = await this.locationsRepository.getAllLocations(page, pageSize);
+      const { total, locations } = await this.locationsRepository.getAllLocations();
       return { 
         total, 
         locations: locations.map(location =>
@@ -34,7 +34,7 @@ export class LocationsService {
       throw new HttpException(500, 'Error retrieving locations');
     }
   }
-
+  
   // Get a location by ID
   async getLocationById(locationId: number): Promise<LocationListResponseDto> {
     try {

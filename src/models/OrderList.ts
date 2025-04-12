@@ -74,9 +74,21 @@ OrderList.init(
       allowNull: true,
     },
     orderStatus: {
-      type: DataTypes.ENUM('New', 'Pending', 'Shipped', 'Delivered', 'Cancelled'),
-      allowNull: true,
+      type: DataTypes.ENUM(
+        'New',
+        'Pending',
+        'Shipped',
+        'Delivered',
+        'Cancelled',
+        'Approved',
+        'PostDelivered',
+        'Closed'
+      ),
+      allowNull: false,
+      defaultValue: 'New',
     },
+    
+    
     productCost: {
       type: DataTypes.DOUBLE,
       allowNull: true,

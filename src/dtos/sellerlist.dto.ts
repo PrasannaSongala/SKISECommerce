@@ -70,8 +70,6 @@ export class SellerListDto {
   @Length(1, 50) 
   public alternateMobile?: string;
 
-
-
   @AutoMap()
   @IsDate()
   public createdAt!: Date;
@@ -79,6 +77,11 @@ export class SellerListDto {
   @AutoMap()
   @IsDate()
   public updatedAt!: Date;
+
+  @AutoMap()
+  @IsInt()
+  public locationId!: number;
+
 }
 
 // DTO for Create Seller
@@ -144,6 +147,9 @@ export class CreateSellerDto {
   @Length(1, 50)
   public alternateMobile?: string;
 
+  @AutoMap()
+  @IsInt()
+  public locationId!: number;
   
 }
 
@@ -219,7 +225,7 @@ export class UpdateSellerListDto {
   @Length(1, 50)
   public alternateMobile?: string;
 
-
+ 
 
   @AutoMap()
   @IsOptional()
@@ -298,4 +304,9 @@ export class SellerListResponseDto {
   @AutoMap()
   @IsDate()
   public updatedAt!: Date;
+
+  @AutoMap()
+  @IsInt()
+  public locationId!: number;
+
 }

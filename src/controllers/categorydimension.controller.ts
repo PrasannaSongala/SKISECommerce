@@ -13,28 +13,22 @@ import { HttpException } from '../exceptions/HttpException';
 export class CategoryDimensionController {
   constructor(private readonly categoryDimensionService: CategoryDimensionService) {}
 
-  // Get all category dimensions with pagination
+  // Get all category dimensions
   @Get('')
   @OpenAPI({
     summary: 'Get all category dimensions',
     description: 'Returns a list of all category dimensions, optionally filtered by isDisabled status',
   })
-  async getAllCategoryDimensions(
-    @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 100
-  ): Promise<{ categoryDimensions: CategoryDimensionResponseDto[], totalCount: number }> {
-    // Validate page and pageSize
-    if (page <= 0) throw new HttpException(400, 'Page number must be greater than 0');
-    if (pageSize <= 0 || pageSize > 100) throw new HttpException(400, 'Page size must be between 1 and 100');
-
+  async getAllCategoryDimensions(): Promise<{ categoryDimensions: CategoryDimensionResponseDto[]; totalCount: number }> {
     try {
-      const { categoryDimensions, totalCount } = await this.categoryDimensionService.findAll(page, pageSize);
+      const { categoryDimensions, totalCount } = await this.categoryDimensionService.findAll();
       return { categoryDimensions, totalCount };
     } catch (error) {
       console.error('Error in getAllCategoryDimensions controller:', error);
       throw new HttpException(500, `Error retrieving category dimensions: ${error.message}`);
     }
   }
+
 
   // Get a category dimension by ID
   @Get('/:id')

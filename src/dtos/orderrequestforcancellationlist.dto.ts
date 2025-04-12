@@ -1,28 +1,81 @@
-//src/dtos/orderrequestforcancellationlist.dto.ts
+// src/dtos/orderrequestforcancellationlist.dto.ts
 
 import { AutoMap } from '@automapper/classes';
-import { IsString, IsBoolean, IsOptional, IsDate, IsNumber } from 'class-validator';
+import {
+  IsString,
+  IsBoolean,
+  IsOptional,
+  IsDate,
+  IsNumber,
+  IsEnum,
+} from 'class-validator';
 
-// OrderRequestForCancellationDto (DTO for Order Cancellation Request)
-export class OrderRequestForCancellationDto {
-  @AutoMap()
-  @IsNumber()
-  public id!: number;
+// Enum for cancellation status
+export enum CancellationStatus {
+  Requested = 'Requested',
+  Approved = 'Approved',
+  Rejected = 'Rejected',
+  Processed = 'Processed',
+}
 
+// Shared optional fields
+class SharedOrderRequestForCancellationDto {
   @AutoMap()
-  @IsString()
   @IsOptional()
+  @IsString()
   public reason?: string;
 
   @AutoMap()
-  @IsBoolean()
   @IsOptional()
+  @IsBoolean()
   public active?: boolean;
 
   @AutoMap()
-  @IsBoolean()
   @IsOptional()
+  @IsBoolean()
   public rejected?: boolean;
+
+  @AutoMap()
+  @IsOptional()
+  @IsEnum(CancellationStatus)
+  public status?: CancellationStatus;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public orderId?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsBoolean()
+  public isDeleted?: boolean;
+}
+
+// --- CREATE DTO (locationId is required) ---
+export class CreateOrderRequestForCancellationDto extends SharedOrderRequestForCancellationDto {
+  @AutoMap()
+  @IsNumber()
+  public locationId!: number;
+}
+
+// --- UPDATE DTO (locationId is optional) ---
+export class UpdateOrderRequestForCancellationDto extends SharedOrderRequestForCancellationDto {
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public id?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public locationId?: number;
+}
+
+// --- FULL DTO (for reading full entity) ---
+export class OrderRequestForCancellationDto extends SharedOrderRequestForCancellationDto {
+  @AutoMap()
+  @IsNumber()
+  public id!: number;
 
   @AutoMap()
   @IsDate()
@@ -34,115 +87,18 @@ export class OrderRequestForCancellationDto {
 
   @AutoMap()
   @IsNumber()
-  @IsOptional()
-  public orderId?: number;
+  public locationId!: number;
 }
 
-// CreateOrderRequestForCancellationDto (DTO for Creating an Order Cancellation Request)
-export class CreateOrderRequestForCancellationDto {
-  @AutoMap()
-  @IsString()
-  @IsOptional()
-  public reason?: string;
+// --- RESPONSE DTO (same as full) ---
+export class OrderRequestForCancellationResponseDto extends OrderRequestForCancellationDto {}
 
-  @AutoMap()
-  @IsBoolean()
-  public active!: boolean;
-
-  @AutoMap()
-  @IsBoolean()
-  public rejected!: boolean;
-
-
-  @AutoMap()
-  @IsNumber()
-  @IsOptional()
-  public orderId?: number;
+export class OrderRequestListResponse {
+  message!: string;
+  cancellationRequests!: OrderRequestForCancellationResponseDto[];
 }
 
-// UpdateOrderRequestForCancellationDto (DTO for Updating an Order Cancellation Request)
-export class UpdateOrderRequestForCancellationDto {
-  @AutoMap()
-  @IsOptional()
-  @IsNumber()
-  public id?: number;
-
-  @AutoMap()
-  @IsOptional()
-  @IsString()
-  public reason?: string;
-
-  @AutoMap()
-  @IsOptional()
-  @IsBoolean()
-  public active?: boolean;
-
-  @AutoMap()
-  @IsOptional()
-  @IsBoolean()
-  public rejected?: boolean;
-
-
-  @AutoMap()
-  @IsOptional()
-  @IsNumber()
-  public orderId?: number;
-}
-
-// OrderRequestForCancellationResponseDto (DTO for Order Cancellation Request Response)
-export class OrderRequestForCancellationResponseDto {
-  @AutoMap()
-  @IsNumber()
-  public id!: number;
-
-  @AutoMap()
-  @IsString()
-  @IsOptional()
-  public reason?: string;
-
-  @AutoMap()
-  @IsBoolean()
-  @IsOptional()
-  public active?: boolean;
-
-  @AutoMap()
-  @IsBoolean()
-  @IsOptional()
-  public rejected?: boolean;
-
-
-
-  @AutoMap()
-  @IsNumber()
-  @IsOptional()
-  public orderId?: number;
-}
-
-// OrderRequestForCancellationListResponseDto (DTO for Order Cancellation List Response)
-export class OrderRequestForCancellationListResponseDto {
-  @AutoMap()
-  @IsNumber()
-  public id!: number;
-
-  @AutoMap()
-  @IsString()
-  @IsOptional()
-  public reason?: string;
-
-  @AutoMap()
-  @IsBoolean()
-  @IsOptional()
-  public active?: boolean;
-
-  @AutoMap()
-  @IsBoolean()
-  @IsOptional()
-  public rejected?: boolean;
-
-
-
-  @AutoMap()
-  @IsNumber()
-  @IsOptional()
-  public orderId?: number;
+export class OrderRequestSingleResponse {
+  message!: string;
+  cancellationRequest!: OrderRequestForCancellationResponseDto;
 }

@@ -13,22 +13,37 @@ import { HttpException } from '../exceptions/HttpException';
 export class BrandListController {
   constructor(private readonly brandListService: BrandListService) {}
 
-  // Get all brands with pagination
+  // Get all brands without pagination
   @Get('')
   @OpenAPI({
     summary: 'Get all brands',
-    description: 'Returns a list of all brands, optionally filtered by isDisabled status',
+    description: 'Returns a list of all brands',
   })
-  async getAllBrands(
-    @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 100
-  ): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
+  async getAllBrands(): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
     try {
-      const { brands, totalCount } = await this.brandListService.findAll(page, pageSize);
+      const { brands, totalCount } = await this.brandListService.findAll();
       return { brands, totalCount };
     } catch (error) {
       console.error('Error in getAllBrands controller:', error);
       throw new HttpException(500, `Error retrieving brands: ${error.message}`);
+    }
+  }
+
+  // Get brands by locationId
+  @Get('/location/:locationId')
+  @OpenAPI({
+    summary: 'Get brands by locationId',
+    description: 'Returns a list of brands filtered by locationId',
+  })
+  async getBrandsByLocation(
+    @Param('locationId') locationId: number
+  ): Promise<BrandListResponseDto[]> {
+    try {
+      const brands = await this.brandListService.getBrandsByLocation(locationId);
+      return brands;
+    } catch (error) {
+      console.error(`Error in getBrandsByLocation controller for locationId ${locationId}:`, error);
+      throw new HttpException(500, `Error retrieving brands for location ${locationId}: ${error.message}`);
     }
   }
 
@@ -93,24 +108,23 @@ export class BrandListController {
   }
 
   // Delete a brand by ID
-@Delete('/:id')
-@OpenAPI({
-  summary: 'Delete a brand by ID',
-  description: 'Deletes a specific brand by its ID',
-})
-async deleteBrandById(
-  @Param('id') id: number
-): Promise<{ message: string }> {
-  try {
-    await this.brandListService.deleteBrandById(id);
-    return { message: 'Record deleted successfully' };  
-  } catch (error) {
-    console.error(`Error in deleteBrandById controller for brand ID ${id}:`, error);
-    if (error.status === 404) {
-      throw new HttpException(404, `Brand with ID ${id} not found or already deleted`);
+  @Delete('/:id')
+  @OpenAPI({
+    summary: 'Delete a brand by ID',
+    description: 'Deletes a specific brand by its ID',
+  })
+  async deleteBrandById(
+    @Param('id') id: number
+  ): Promise<{ message: string }> {
+    try {
+      await this.brandListService.deleteBrandById(id);
+      return { message: 'Record deleted successfully' };  
+    } catch (error) {
+      console.error(`Error in deleteBrandById controller for brand ID ${id}:`, error);
+      if (error.status === 404) {
+        throw new HttpException(404, `Brand with ID ${id} not found or already deleted`);
+      }
+      throw new HttpException(500, `Error deleting brand: ${error.message}`);
     }
-    throw new HttpException(500, `Error deleting brand: ${error.message}`);
   }
-}
-
 }

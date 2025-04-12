@@ -14,14 +14,28 @@ export class BrandListService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
-  // Get all brands with pagination
-  async findAll(page: number = 1, pageSize: number = 100): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
+  // Get all brands without pagination
+  async findAll(): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
     try {
-      const { brands, totalCount } = await this.brandRepository.getAllBrands(page, pageSize);
+      const { brands, totalCount } = await this.brandRepository.getAllBrands();
       const brandDtos = brands.map(brand => this.autoMapper.mapper.map(brand, brandlist, BrandListResponseDto));
       return { brands: brandDtos, totalCount };
     } catch (error) {
       throw new HttpException(500, `Error retrieving brands: ${error.message}`);
+    }
+  }
+
+
+  // Get brands by locationId
+  async getBrandsByLocation(locationId: number): Promise<BrandListResponseDto[]> {
+    try {
+      const brands = await this.brandRepository.getBrandsByLocation(locationId);
+      if (!brands.length) {
+        throw new HttpException(404, `No brands found for location ID ${locationId}`);
+      }
+      return brands.map(brand => this.autoMapper.mapper.map(brand, brandlist, BrandListResponseDto));
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving brands for location ID ${locationId}: ${error.message}`);
     }
   }
 
@@ -67,5 +81,4 @@ export class BrandListService {
       throw new HttpException(500, `Error deleting brand: ${error.message}`);
     }
   }
-  
 }

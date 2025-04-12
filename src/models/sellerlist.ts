@@ -2,6 +2,7 @@
 
 import { Model, DataTypes } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
+import Location from './location'; 
 
 class SellerList extends Model {
   id!: number;
@@ -19,6 +20,7 @@ class SellerList extends Model {
   isDisabled!: boolean;
   createdAt!: Date;
   updatedAt!: Date;
+  locationId!: number;
 }
 
 SellerList.init(
@@ -40,21 +42,21 @@ SellerList.init(
       type: DataTypes.STRING(255),
       allowNull: false,
       validate: {
-        len: [15, 15], 
+        len: [15, 15],
       },
     },
     mobileNumber: {
       type: DataTypes.STRING(10),
       allowNull: false,
       validate: {
-        len: [10, 10], 
+        len: [10, 10],
       },
     },
     emailId: {
       type: DataTypes.STRING(255),
       allowNull: true,
       validate: {
-        isEmail: true, 
+        isEmail: true,
       },
     },
     line1: {
@@ -94,6 +96,16 @@ SellerList.init(
       type: DataTypes.DATE,
       allowNull: false,
     },
+    locationId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Location,
+        key: 'id',
+      },
+      onUpdate: 'CASCADE',
+      onDelete: 'RESTRICT', // matches your schema (foreign key not nullable)
+    },
   },
   {
     sequelize: SequelizeConnection.getSequelize(),
@@ -103,13 +115,16 @@ SellerList.init(
     indexes: [
       {
         unique: true,
-        fields: ['gstin'], 
+        fields: ['gstin'],
       },
       {
-        fields: ['mobileNumber'], 
+        fields: ['mobileNumber'],
       },
     ],
   }
 );
+
+// Define association
+SellerList.belongsTo(Location, { foreignKey: 'locationId', as: 'location' });
 
 export default SellerList;

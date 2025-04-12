@@ -14,16 +14,16 @@ export class CategoryTypeService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
-  // Get all category types with pagination
-  async getCategoryTypes(page: number = 1, pageSize: number = 100): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
-    try {
-      const { categoryTypes, totalCount } = await this.categoryTypeRepository.getAllCategoryTypes(page, pageSize);
-      const categoryTypeDtos = categoryTypes.map(categoryType => this.autoMapper.mapper.map(categoryType, CategoryType, CategoryTypeDto));
-      return { categoryTypes: categoryTypeDtos, totalCount };
-    } catch (error) {
-      throw new HttpException(500, `Error retrieving category types: ${error.message}`);
-    }
+ // Get all category types without pagination
+ async getCategoryTypes(): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
+  try {
+    const { categoryTypes, totalCount } = await this.categoryTypeRepository.getAllCategoryTypes();
+    const categoryTypeDtos = categoryTypes.map(categoryType => this.autoMapper.mapper.map(categoryType, CategoryType, CategoryTypeDto));
+    return { categoryTypes: categoryTypeDtos, totalCount };
+  } catch (error) {
+    throw new HttpException(500, `Error retrieving category types: ${error.message}`);
   }
+}
 
   // Get a category type by ID
   async getCategoryTypeById(categoryTypeId: number): Promise<CategoryTypeDto> {

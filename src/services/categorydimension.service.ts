@@ -6,7 +6,6 @@ import { HttpException } from '@/exceptions/HttpException';
 import { AutoMapperManager } from '@/mapper-profiles/mapper';
 import { CategoryDimensionDto, UpdateCategoryDimensionDto, CreateCategoryDimensionDto, CategoryDimensionResponseDto } from '@/dtos/categorydimension.dto';
 import CategoryDimension from '@/models/categorydimension';
-
 @Service()
 export class CategoryDimensionService {
   constructor(
@@ -14,10 +13,10 @@ export class CategoryDimensionService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
-  // Get all category dimensions with pagination (includes join with CategoryType)
-  async findAll(page: number = 1, pageSize: number = 100): Promise<{ categoryDimensions: CategoryDimensionResponseDto[], totalCount: number }> {
+  // Get all category dimensions (includes join with CategoryType)
+  async findAll(): Promise<{ categoryDimensions: CategoryDimensionResponseDto[]; totalCount: number }> {
     try {
-      const { categoryDimensions, totalCount } = await this.categoryDimensionRepository.getAllCategoryDimensions(page, pageSize);
+      const { categoryDimensions, totalCount } = await this.categoryDimensionRepository.getAllCategoryDimensions();
       const categoryDimensionDtos = categoryDimensions.map(categoryDimension =>
         this.autoMapper.mapper.map(categoryDimension, CategoryDimension, CategoryDimensionResponseDto)
       );
@@ -27,6 +26,7 @@ export class CategoryDimensionService {
       throw new HttpException(500, `Error retrieving category dimensions: ${error.message}`);
     }
   }
+
 
   // Get a category dimension by ID (with join data)
   async getCategoryDimensionById(categoryDimensionId: number): Promise<CategoryDimensionResponseDto> {

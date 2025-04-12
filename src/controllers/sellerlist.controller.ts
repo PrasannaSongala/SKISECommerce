@@ -156,4 +156,24 @@ export class SellerListController {
       throw new HttpException(500, `Error enabling seller: ${error.message}`);
     }
   }
+
+  @Get('/location/:locationId')
+@OpenAPI({
+  summary: 'Get sellers by location ID',
+  description: 'Returns sellers associated with a specific location ID',
+})
+async getSellersByLocationId(
+  @Param('locationId') locationId: number
+): Promise<SellerListDto[]> {
+  try {
+    const sellers = await this.sellerListService.getSellersByLocationId(locationId);
+    // ✅ Return an empty array if no sellers are found (no exception thrown)
+    return sellers || [];
+  } catch (error) {
+    console.error(`Error in getSellersByLocationId controller for locationId ${locationId}:`, error);
+    throw new HttpException(500, `Error retrieving sellers by locationId: ${error.message}`);
+  }
+}
+
+
 }

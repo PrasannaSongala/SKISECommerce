@@ -90,4 +90,15 @@ export class SellerListService {
       throw new HttpException(400, `Failed to enable seller: ${error.message}`);
     }
   }
+
+    // ✅ Get sellers by location ID
+    async getSellersByLocationId(locationId: number): Promise<SellerListDto[]> {
+      try {
+        const sellers = await this.sellerListRepository.getSellersByLocationId(locationId);
+        return this.mapperManager.mapper.mapArray(sellers, SellerList, SellerListDto);
+      } catch (error) {
+        console.error(`Error in SellerListService while fetching sellers by location ID ${locationId}:`, error);
+        throw new HttpException(500, `Failed to fetch sellers for location: ${error.message}`);
+      }
+    }
 }

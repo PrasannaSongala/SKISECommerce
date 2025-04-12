@@ -94,4 +94,22 @@ export class SellerListRepository {
       throw new HttpException(500, `Error enabling seller: ${error.message}`);
     }
   }
+
+  public async getSellersByLocationId(locationId: number): Promise<SellerList[]> {
+  try {
+    const sellers = await SellerList.findAll({
+      where: {
+        locationId: locationId,
+      },
+    });
+
+    // Return empty array if none found (✅ correct REST behavior)
+    return sellers;
+  } catch (error) {
+    throw new HttpException(500, `Error retrieving sellers by location: ${error.message}`);
+  }
 }
+
+
+}
+

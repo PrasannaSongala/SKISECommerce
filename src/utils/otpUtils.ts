@@ -4,6 +4,5 @@ export function generateOtp(): string {
   
   export async function sendOtp(mobileNumber: string, otp: string): Promise<void> {
     console.log(`Sending OTP ${otp} to ${mobileNumber}`);
-    
   }
   

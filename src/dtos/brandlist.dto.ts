@@ -13,7 +13,7 @@ export class BrandListDto {
 
   @AutoMap()
   @IsString()
-  @Length(1, 50)  // Added length validation
+  @Length(1, 50)  
   public name!: string;
 
   @AutoMap()
@@ -29,13 +29,19 @@ export class BrandListDto {
   @AutoMap()
   @IsBoolean()
   public isDisabled!: boolean;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  public locationId?: number;
 }
 
 // DTO for Creating a Brand
 export class CreateBrandDto {
   @AutoMap()
   @IsString()
-  @Length(1, 50)  // Added length validation
+  @Length(1, 50)  
   public name!: string;
 
   @AutoMap()
@@ -51,6 +57,12 @@ export class CreateBrandDto {
   @AutoMap()
   @IsBoolean()
   public isDisabled!: boolean;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  public locationId?: number;
 }
 
 // DTO for Updating a Brand
@@ -64,7 +76,7 @@ export class UpdateBrandDto {
   @AutoMap()
   @IsOptional()
   @IsString()
-  @Length(1, 50)  // Added length validation
+  @Length(1, 50)  
   public name?: string;
 
   @AutoMap()
@@ -81,9 +93,15 @@ export class UpdateBrandDto {
   @IsOptional()
   @IsBoolean()
   public isDisabled?: boolean;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  public locationId?: number;
 }
 
-// DTO for Brand List Response (Single/Multiple)
+// DTO for Brand List Response (Single Brand)
 export class BrandListResponseDto {
   @AutoMap()
   @IsInt()
@@ -92,7 +110,7 @@ export class BrandListResponseDto {
 
   @AutoMap()
   @IsString()
-  @Length(1, 50)  // Added length validation
+  @Length(1, 50)  
   public name!: string;
 
   @AutoMap()
@@ -108,9 +126,15 @@ export class BrandListResponseDto {
   @AutoMap()
   @IsBoolean()
   public isDisabled!: boolean;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  public locationId?: number;
 }
 
-// Refactored DTO for Brand List Response (for lists)
+// DTO for Brand List Response (List of Brands)
 export class BrandListListResponseDto {
   @AutoMap()
   @IsInt()
@@ -119,7 +143,7 @@ export class BrandListListResponseDto {
 
   @AutoMap()
   @IsString()
-  @Length(1, 50)  // Added length validation
+  @Length(1, 50)  
   public name!: string;
 
   @AutoMap()
@@ -135,4 +159,10 @@ export class BrandListListResponseDto {
   @AutoMap()
   @IsBoolean()
   public isDisabled!: boolean;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  @Type(() => Number)
+  public locationId?: number;
 }

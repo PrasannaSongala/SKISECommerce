@@ -9,7 +9,7 @@ import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
 
 interface OrderFilters {
-  status?: string;
+  orderStatus?: string;
   paymentStatus?: string;
   startDate?: string;
   endDate?: string;
@@ -19,36 +19,40 @@ interface OrderFilters {
   sortOrder?: string;
 }
 
+interface OrderFilters {
+  orderStatus?: string;
+  paymentStatus?: string;
+  startDate?: string;
+  endDate?: string;
+  sortBy?: string;
+  sortOrder?: string;
+}
+
 @Service()
 @JsonController('/orderlist')
 export class OrderListController {
   constructor(private readonly orderListService: OrderListService) {}
 
-  // validate date format
   private isValidDate(dateString: string): boolean {
     const regex = /^\d{4}-\d{2}-\d{2}$/;
     return regex.test(dateString);
   }
 
-  // Get all orders by locationId with optional filters, pagination, and sorting
   @Get('')
   @OpenAPI({
     summary: 'Get all orders by location ID',
-    description: 'Returns a list of orders filtered by location ID with optional filters, pagination, and sorting',
+    description: 'Returns a list of orders filtered by location ID with optional filters and sorting',
   })
   async getAllOrdersByLocation(
     @QueryParam('locationId') locationId: number,
-    @QueryParam('status') status?: string,
+    @QueryParam('orderStatus') orderStatus?: string,
     @QueryParam('paymentStatus') paymentStatus?: string,
     @QueryParam('startDate') startDate?: string,
     @QueryParam('endDate') endDate?: string,
-    @QueryParam('page') page: number = 1,
-    @QueryParam('limit') limit: number = 10,
     @QueryParam('sortBy') sortBy: string = 'createdAt',
     @QueryParam('sortOrder') sortOrder: string = 'desc'
   ): Promise<OrderlistResponseDto[]> {
     try {
-      // Validate date filters
       if (startDate && !this.isValidDate(startDate)) {
         throw new HttpException(400, 'Invalid start date format, expected YYYY-MM-DD');
       }
@@ -56,11 +60,11 @@ export class OrderListController {
         throw new HttpException(400, 'Invalid end date format, expected YYYY-MM-DD');
       }
 
-      //  filters object
-      const filters: OrderFilters = { status, paymentStatus, startDate, endDate, page, limit, sortBy, sortOrder };
+      const filters: OrderFilters = { orderStatus, paymentStatus, startDate, endDate, sortBy, sortOrder };
 
-      // Fetch orders with filters, pagination, and sorting
-      return await this.orderListService.findAllByLocation(locationId, filters);
+      const orders = await this.orderListService.findAllByLocation(locationId, filters);
+
+      return orders;
     } catch (error) {
       console.error('Error in getAllOrdersByLocation controller:', error);
       throw new HttpException(500, `Error retrieving orders: ${error.message}`);
@@ -82,7 +86,6 @@ export class OrderListController {
     }
   }
 
-
   // Create a new order
   @Post('')
   @OpenAPI({
@@ -93,16 +96,12 @@ export class OrderListController {
   async createOrder(@Body() createOrderDto: CreateOrderlistDto): Promise<{ insertId: number }> {
     try {
       const { insertId } = await this.orderListService.createOrder(createOrderDto);
-  
       return { insertId };
     } catch (error) {
       console.error('Error in createOrder controller:', error);
       throw new HttpException(500, `Error creating order: ${error.message}`);
     }
   }
-  
-  
-
 
   // Update an order by ID
   @Put('/:id')
@@ -110,7 +109,7 @@ export class OrderListController {
     summary: 'Update an order by ID',
     description: 'Updates the details of a specific order by its ID',
   })
-  @UseBefore(validationMiddleware(UpdateOrderlistDto))  
+  @UseBefore(validationMiddleware(UpdateOrderlistDto))
   async updateOrderById(
     @Param('id') orderId: number,  
     @Body() updateOrderDto: UpdateOrderlistDto  
@@ -121,7 +120,7 @@ export class OrderListController {
 
     try {
       const updatedOrder = await this.orderListService.updateOrderById(orderId, updateOrderDto);
-      
+
       if (!updatedOrder) {
         throw new HttpException(404, `Order with ID ${orderId} not found`);
       }
@@ -146,9 +145,28 @@ export class OrderListController {
         throw new HttpException(404, `Order with ID ${orderId} not found`);
       }
       return { message: 'Order deleted successfully' };
-    } catch (error) {
+    } catch (error)      {
       console.error('Error in deleteOrderById controller:', error);
       throw new HttpException(500, `Error deleting order: ${error.message}`);
     }
   }
+
+  // Get orders by locationId and orderStatus
+  @Get('/location/:locationId/status/:orderStatus')
+  @OpenAPI({
+    summary: 'Get orders by location ID and order status',
+    description: 'Returns a list of orders filtered by location ID and order status',
+  })
+  async getOrdersByLocationIdAndStatus(
+    @Param('locationId') locationId: number,
+    @Param('orderStatus') orderStatus: string
+  ): Promise<OrderlistResponseDto[]> {
+    try {
+      return await this.orderListService.getOrdersByLocationIdAndStatus(locationId, orderStatus);
+    } catch (error) {
+      console.error('Error in getOrdersByLocationIdAndStatus controller:', error);
+      throw new HttpException(500, `Error retrieving orders: ${error.message}`);
+    }
+  }
+  
 }

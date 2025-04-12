@@ -1,4 +1,4 @@
-//src/repositories/orderlist.repository.ts
+// src/repositories/orderlist.repository.ts
 
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
@@ -15,10 +15,17 @@ export class OrderRepository {
    */
   public async getAllOrdersByLocationId(locationId: number, filters: any = {}): Promise<OrderList[]> {
     try {
-      const { orderStatus, paymentStatus, limit = 10, offset = 0 } = filters;
+      const { orderStatus, paymentStatus,} = filters;
   
       // Validate filters
-      if (orderStatus && !['pending', 'completed', 'cancelled'].includes(orderStatus)) {
+      if (orderStatus && !['New',
+        'Pending',
+        'Shipped',
+        'Delivered',
+        'Cancelled',
+        'Approved',
+        'PostDelivered',
+        'Closed'].includes(orderStatus)) {
         throw new HttpException(400, 'Invalid order status');
       }
       if (paymentStatus && !['paid', 'pending', 'failed'].includes(paymentStatus)) {
@@ -38,16 +45,35 @@ export class OrderRepository {
       const orders = await OrderList.findAll({
         where: whereConditions,
         order: [['createdAt', 'DESC']],
-        limit,
-        offset
-      });
+             });
   
       return orders;
     } catch (error) {
       throw new HttpException(500, `Error retrieving orders for locationId ${locationId}: ${error.message}`);
     }
   }
-  
+
+  /**
+   * Get orders by locationId and status.
+   * @param locationId The ID of the location.
+   * @param orderStatus The status of the orders to retrieve.
+   * @returns A list of orders with the specified locationId and orderStatus.
+   */
+  public async getOrdersByLocationIdAndStatus(locationId: number, orderStatus: string): Promise<OrderList[]> {
+    try {
+      const orders = await OrderList.findAll({
+        where: {
+          locationId,
+          orderStatus
+        },
+        order: [['id', 'ASC']] // Orders the results by ID in ascending order.
+      });
+
+      return orders;
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving orders by locationId and orderStatus: ${error.message}`);
+    }
+  }
 
   /**
    * Get an order by its ID.
@@ -73,20 +99,20 @@ export class OrderRepository {
    */
   public async createOrder(createOrderDto: any): Promise<{ insertId: number }> {
     try {
-      const newOrder = await OrderList.create(createOrderDto);
-  
-      // Ensure the order's primary key (id) is returned
+      const newOrder = await OrderList.create({
+        ...createOrderDto,
+        orderStatus: createOrderDto.orderStatus || 'New', // Default to 'New'
+      });
+
       if (!newOrder.id) {
-        throw new HttpException(500, 'Order ID was not generated after insertion');
+        throw new HttpException(500, "Order ID was not generated after insertion");
       }
-  
+
       return { insertId: newOrder.id };
     } catch (error) {
       throw new HttpException(500, `Error creating order: ${error.message}`);
     }
   }
-  
-  
 
   /**
    * Update an existing order by ID.
@@ -112,7 +138,6 @@ export class OrderRepository {
       throw new HttpException(500, `Error updating order: ${error.message}`);
     }
   }
-  
 
   /**
    * Delete an order by ID.

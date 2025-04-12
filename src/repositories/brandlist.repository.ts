@@ -1,22 +1,38 @@
-// src/repositories/brandlist.repository.ts
+//src/repositories/brandlist.repository.ts
 
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
+import { Op } from 'sequelize';
 import brandlist from '@/models/brandlist';
 
 @Service()
 export class BrandRepository {
-  // Retrieve all brands with pagination
-  public async getAllBrands(page: number = 1, pageSize: number = 100): Promise<{ brands: brandlist[], totalCount: number }> {
+  // Retrieve all brands without pagination
+  public async getAllBrands(): Promise<{ brands: brandlist[], totalCount: number }> {
     try {
-      const brands = await brandlist.findAll({
-        limit: pageSize,
-        offset: (page - 1) * pageSize,
-      });
-      const totalCount = await brandlist.count();
+      const brands = await brandlist.findAll();
+      const totalCount = brands.length;
+
       return { brands, totalCount };
     } catch (error) {
       throw new HttpException(500, `Error retrieving brands: ${error.message}`);
+    }
+  }
+  
+  // Get brands by locationId
+  public async getBrandsByLocation(locationId: number): Promise<brandlist[]> {
+    try {
+      const brands = await brandlist.findAll({
+        where: { locationId: { [Op.eq]: locationId } },
+      });
+
+      if (!brands.length) {
+        throw new HttpException(404, `No brands found for location ${locationId}`);
+      }
+
+      return brands;
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving brands for location ${locationId}: ${error.message}`);
     }
   }
 
@@ -25,11 +41,11 @@ export class BrandRepository {
     try {
       const brand = await brandlist.findByPk(brandId);
       if (!brand) {
-        throw new HttpException(404, 'Brand not found');
+        throw new HttpException(404, `Brand with ID ${brandId} not found`);
       }
       return brand;
     } catch (error) {
-      throw new HttpException(500, `Error retrieving brand: ${error.message}`);
+      throw new HttpException(500, `Error retrieving brand with ID ${brandId}: ${error.message}`);
     }
   }
 
@@ -47,25 +63,20 @@ export class BrandRepository {
   public async updateBrandById(brandId: number, updateBrandDto: any): Promise<brandlist> {
     try {
       const brand = await this.getBrandById(brandId); 
-      const updatedBrand = await brand.update(updateBrandDto);
-      return updatedBrand;
+      return await brand.update(updateBrandDto);
     } catch (error) {
-      throw new HttpException(500, `Error updating brand: ${error.message}`);
+      throw new HttpException(500, `Error updating brand with ID ${brandId}: ${error.message}`);
     }
   }
 
   // Delete a brand by ID
-public async deleteBrandById(brandId: number): Promise<{ message: string }> {
+  public async deleteBrandById(brandId: number): Promise<{ message: string }> {
     try {
       const brand = await this.getBrandById(brandId); 
-      if (!brand) {
-        throw new HttpException(404, 'Brand not found');
-      }
-      await brand.destroy(); 
-      return { message: 'Record deleted successfully' };  
+      await brand.destroy();
+      return { message: `Brand with ID ${brandId} deleted successfully` };  
     } catch (error) {
-      throw new HttpException(500, `Error deleting brand: ${error.message}`);
+      throw new HttpException(500, `Error deleting brand with ID ${brandId}: ${error.message}`);
     }
   }
-  
 }

@@ -2,6 +2,7 @@
 
 import { Model, DataTypes } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
+import Location from './location'; 
 
 class BrandList extends Model {
   declare id: number;
@@ -11,6 +12,7 @@ class BrandList extends Model {
   declare isDisabled: boolean;
   declare createdAt: Date;
   declare updatedAt: Date;
+  declare locationId: number | null;
 }
 
 BrandList.init({
@@ -45,11 +47,24 @@ BrandList.init({
     type: DataTypes.DATE,
     allowNull: false,
   },
+  locationId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: Location,
+      key: 'id',
+    },
+    onUpdate: 'CASCADE',
+    onDelete: 'SET NULL',
+  },
 }, {
   timestamps: true,
   sequelize: SequelizeConnection.getSequelize(),
   freezeTableName: true,
   tableName: 'brandlist',
 });
+
+// Define the association
+BrandList.belongsTo(Location, { foreignKey: 'locationId', as: 'location' });
 
 export default BrandList;

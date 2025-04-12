@@ -1,8 +1,22 @@
-import { JsonController, Get, Post, Put, Delete, Param, Body, QueryParam, UseBefore } from 'routing-controllers';
+import {
+  JsonController,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Param,
+  Body,
+  QueryParam,
+  UseBefore,
+} from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 import { Service } from 'typedi';
 import { ContactUsService } from '@/services/contactus.service';
-import { CreateContactUsDto, UpdateContactUsDto, ContactUsDto, ContactUsListResponseDto } from '@/dtos/contactus.dto';
+import {
+  CreateContactUsDto,
+  UpdateContactUsDto,
+  ContactUsDto,
+} from '@/dtos/contactus.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
 
@@ -18,23 +32,55 @@ export class ContactUsController {
   })
   async getAllMessages(): Promise<ContactUsDto[]> {
     try {
-      const messages = await this.contactUsService.getAllMessages(); 
-      return messages;
+      return await this.contactUsService.getAllMessages();
     } catch (error) {
       console.error('Error in getAllMessages controller:', error);
       throw new HttpException(500, `Error retrieving messages: ${error.message}`);
     }
   }
 
-  // Get a contact message by ID
+  @Get('/active')
+  @OpenAPI({
+    summary: 'Get all active queries for a location',
+    description: 'Returns a list of all active (open) contact messages for a given location',
+    parameters: [{ name: 'locationId', in: 'query', required: true, schema: { type: 'number' } }],
+  })
+  async getActiveQueries(
+    @QueryParam('locationId') locationId: number
+  ): Promise<ContactUsDto[]> {
+    try {
+      if (!locationId) throw new HttpException(400, 'locationId is required');
+      return await this.contactUsService.getActiveQueries(locationId);
+    } catch (error) {
+      console.error('Error in getActiveQueries controller:', error);
+      throw new HttpException(error.status || 500, error.message);
+    }
+  }
+
+  @Get('/closed')
+  @OpenAPI({
+    summary: 'Get all closed queries for a location',
+    description: 'Returns a list of all closed (resolved) contact messages for a given location',
+    parameters: [{ name: 'locationId', in: 'query', required: true, schema: { type: 'number' } }],
+  })
+  async getClosedQueries(
+    @QueryParam('locationId') locationId: number
+  ): Promise<ContactUsDto[]> {
+    try {
+      if (!locationId) throw new HttpException(400, 'locationId is required');
+      return await this.contactUsService.getClosedQueries(locationId);
+    } catch (error) {
+      console.error('Error in getClosedQueries controller:', error);
+      throw new HttpException(error.status || 500, error.message);
+    }
+  }
+
   @Get('/:id')
   @OpenAPI({
     summary: 'Get contact message by ID',
     description: 'Returns the details of a specific contact message by its ID',
   })
-  async getMessageById(
-    @Param('id') id: number
-  ): Promise<ContactUsDto | undefined> {
+  async getMessageById(@Param('id') id: number): Promise<ContactUsDto> {
     try {
       const message = await this.contactUsService.getMessageById(id);
       if (!message) {
@@ -47,7 +93,6 @@ export class ContactUsController {
     }
   }
 
-  // Create a new contact message
   @Post('')
   @OpenAPI({
     summary: 'Create a new contact message',
@@ -60,18 +105,15 @@ export class ContactUsController {
     statusCode: '201',
     isArray: false,
   })
-  async createMessage(
-    @Body() messageData: CreateContactUsDto
-  ): Promise<ContactUsDto> {
+  async createMessage(@Body() messageData: CreateContactUsDto): Promise<ContactUsDto> {
     try {
-      return await this.contactUsService.create(messageData); 
+      return await this.contactUsService.create(messageData);
     } catch (error) {
       console.error('Error in createMessage controller:', error);
       throw new HttpException(500, `Error creating message: ${error.message}`);
     }
   }
 
-  // Update an existing contact message by ID
   @Put('/:id')
   @OpenAPI({
     summary: 'Update contact message by ID',
@@ -86,8 +128,8 @@ export class ContactUsController {
   })
   async updateMessage(
     @Param('id') id: number,
-    @Body() messageData: UpdateContactUsDto
-  ): Promise<ContactUsDto | null> {
+    @Body() messageData: UpdateContactUsDto,
+  ): Promise<ContactUsDto> {
     try {
       return await this.contactUsService.updateMessageById(id, messageData);
     } catch (error) {
@@ -96,21 +138,15 @@ export class ContactUsController {
     }
   }
 
-  // Delete a contact message by ID
   @Delete('/:id')
   @OpenAPI({
     summary: 'Delete contact message by ID',
     description: 'Deletes a specific contact message by its ID',
   })
-  async deleteMessage(
-    @Param('id') id: number
-  ): Promise<{ message: string }> {
+  async deleteMessage(@Param('id') id: number): Promise<{ message: string }> {
     try {
       const result = await this.contactUsService.deleteMessageById(id);
-      if (!result) {
-        throw new HttpException(404, `Message with ID ${id} not found or already deleted`);
-      }
-      return { message: 'Message successfully deleted' };
+      return { message: result.message };
     } catch (error) {
       console.error(`Error in deleteMessage controller for message ID ${id}:`, error);
       if (error.status === 404) {

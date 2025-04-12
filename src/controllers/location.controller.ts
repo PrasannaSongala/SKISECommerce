@@ -7,30 +7,27 @@ import { LocationsService } from '@/services/location.service';
 import { LocationDto, CreateLocationDto, UpdateLocationDto, LocationListResponseDto } from '@/dtos/location.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '../exceptions/HttpException';
-
 @Service()
 @JsonController('/locations')
 export class LocationsController {
   constructor(private readonly locationsService: LocationsService) {}
 
-  // Get all locations with pagination
+  // Get all locations (without pagination)
   @Get('')
   @OpenAPI({
     summary: 'Get all locations',
-    description: 'Returns a list of all locations with pagination, including the total count',
+    description: 'Returns a list of all locations including the total count',
   })
-  async getAllLocations(
-    @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 100
-  ): Promise<{ locations: LocationListResponseDto[]; total: number }> {
+  async getAllLocations(): Promise<{ locations: LocationListResponseDto[]; total: number }> {
     try {
-      const { locations, total } = await this.locationsService.findAll(page, pageSize);
+      const { locations, total } = await this.locationsService.findAll();
       return { locations, total };
     } catch (error) {
       console.error('Error in getAllLocations controller:', error);
       throw new HttpException(500, `Error retrieving locations: ${error.message}`);
     }
   }
+
 
   // Get a location by ID
   @Get('/:id')

@@ -1,7 +1,40 @@
 import { AutoMap } from '@automapper/classes';
-import { IsString, IsOptional, IsEmail, IsDate, IsInt, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsEmail, IsDate, IsInt, IsNotEmpty, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 
-// Base ContactUs DTO
+// --- Location DTO (simplified version) ---
+export class LocationDto {
+  @AutoMap()
+  @IsInt()
+  public id!: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsString()
+  public name?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsString()
+  public address?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsString()
+  public city?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsString()
+  public state?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  public pincode?: number;
+}
+
+// --- Base DTO ---
 export class ContactUsDto {
   @AutoMap()
   @IsInt()
@@ -33,9 +66,13 @@ export class ContactUsDto {
   @IsString()
   public note?: string;
 
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  public locationId?: number;
 }
 
-// DTO for creating a ContactUs entry
+// --- Create DTO ---
 export class CreateContactUsDto {
   @AutoMap()
   @IsString()
@@ -61,8 +98,14 @@ export class CreateContactUsDto {
   @IsOptional()
   @IsString()
   public note?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  public locationId?: number;
 }
 
+// --- Update DTO ---
 export class UpdateContactUsDto {
   @AutoMap()
   @IsOptional()
@@ -88,9 +131,14 @@ export class UpdateContactUsDto {
   @IsOptional()
   @IsString()
   public note?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  public locationId?: number;
 }
 
-// DTO for ContactUs response
+// --- Response DTO ---
 export class ContactUsResponseDto {
   @AutoMap()
   @IsInt()
@@ -121,9 +169,19 @@ export class ContactUsResponseDto {
   @IsString()
   public note?: string;
 
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  public locationId?: number;
+
+  @AutoMap(() => LocationDto)
+  @ValidateNested()
+  @Type(() => LocationDto)
+  @IsOptional()
+  public location?: LocationDto;
 }
 
-// DTO for ContactUs list response
+// --- List DTO (simplified version of response) ---
 export class ContactUsListResponseDto {
   @AutoMap()
   @IsInt()
@@ -153,4 +211,15 @@ export class ContactUsListResponseDto {
   @IsOptional()
   @IsString()
   public note?: string;
+
+  @AutoMap()
+  @IsOptional()
+  @IsInt()
+  public locationId?: number;
+
+  @AutoMap(() => LocationDto)
+  @ValidateNested()
+  @Type(() => LocationDto)
+  @IsOptional()
+  public location?: LocationDto;
 }

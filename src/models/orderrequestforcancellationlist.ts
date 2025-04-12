@@ -1,17 +1,21 @@
-//src/models/orderrequestforcancellationlist.ts
+// src/models/orderrequestforcancellationlist.ts
 
 import { Model, DataTypes } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
 import OrderList from './OrderList';
+import Location from './location'; 
 
 class OrderRequestForCancellationList extends Model {
   id!: number;
   reason?: string | null;
   active?: boolean | null;
   rejected?: boolean | null;
+  status?: 'Requested' | 'Approved' | 'Rejected' | 'Processed';
   createdAt!: Date;
   updatedAt!: Date;
   orderId?: number | null;
+  locationId!: number;
+  isDeleted?: boolean | null;
 }
 
 OrderRequestForCancellationList.init(
@@ -26,12 +30,12 @@ OrderRequestForCancellationList.init(
       allowNull: true,
     },
     active: {
-      type: DataTypes.TINYINT,
+      type: DataTypes.BOOLEAN,
       allowNull: true,
       defaultValue: null,
     },
     rejected: {
-      type: DataTypes.TINYINT,
+      type: DataTypes.BOOLEAN,
       allowNull: true,
       defaultValue: null,
     },
@@ -43,15 +47,33 @@ OrderRequestForCancellationList.init(
       type: DataTypes.DATE,
       allowNull: false,
     },
+    isDeleted: {
+      type: DataTypes.BOOLEAN,
+      allowNull: true,
+      defaultValue: false,
+    },    
+    status: {
+      type: DataTypes.ENUM('Requested', 'Approved', 'Rejected', 'Processed'),
+      allowNull: true,
+      defaultValue: 'Requested',
+    },
     orderId: {
       type: DataTypes.INTEGER,
       allowNull: true,
       references: {
-        model: OrderList, 
+        model: OrderList,
         key: 'id',
       },
       onDelete: 'CASCADE',
       onUpdate: 'CASCADE',
+    },
+    locationId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Location,
+        key: 'id',
+      },
     },
   },
   {
@@ -60,10 +82,11 @@ OrderRequestForCancellationList.init(
     tableName: 'orderrequestforcancellationlist',
     timestamps: true,
     indexes: [
-      { fields: ['orderId'] },           
-      { fields: ['active'] },           
-      { fields: ['rejected'] },          
-      { fields: ['orderId', 'active'] }, 
+      { fields: ['orderId'] },
+      { fields: ['locationId'] },
+      { fields: ['active'] },
+      { fields: ['rejected'] },
+      { fields: ['orderId', 'active'] },
     ],
   }
 );
@@ -74,10 +97,19 @@ OrderRequestForCancellationList.belongsTo(OrderList, {
   onDelete: 'CASCADE',
   onUpdate: 'CASCADE',
 });
+
 OrderList.hasMany(OrderRequestForCancellationList, {
   foreignKey: 'orderId',
   onDelete: 'CASCADE',
   onUpdate: 'CASCADE',
+});
+
+OrderRequestForCancellationList.belongsTo(Location, {
+  foreignKey: 'locationId',
+});
+
+Location.hasMany(OrderRequestForCancellationList, {
+  foreignKey: 'locationId',
 });
 
 export default OrderRequestForCancellationList;

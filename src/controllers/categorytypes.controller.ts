@@ -14,24 +14,21 @@ import { HttpException } from '../exceptions/HttpException';
 export class CategoryTypeController {
   constructor(private readonly categoryTypeService: CategoryTypeService) {}
 
-  // Get all category types with pagination
-  @Get('')
-  @OpenAPI({
-    summary: 'Get all category types',
-    description: 'Returns a list of all category types, optionally filtered by pagination',
-  })
-  async getCategoryTypes(
-    @QueryParam('page', { required: false }) page: number = 1,
-    @QueryParam('pageSize', { required: false }) pageSize: number = 100
-  ): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
-    try {
-      const { categoryTypes, totalCount } = await this.categoryTypeService.getCategoryTypes(page, pageSize);
-      return { categoryTypes, totalCount };
-    } catch (error) {
-      console.error('Error in getCategoryTypes controller:', error);
-      throw new HttpException(500, `Error retrieving category types: ${error.message}`);
-    }
-  }
+   // Get all category types without pagination
+   @Get('')
+   @OpenAPI({
+     summary: 'Get all category types',
+     description: 'Returns a list of all category types',
+   })
+   async getCategoryTypes(): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
+     try {
+       const { categoryTypes, totalCount } = await this.categoryTypeService.getCategoryTypes();
+       return { categoryTypes, totalCount };
+     } catch (error) {
+       console.error('Error in getCategoryTypes controller:', error);
+       throw new HttpException(500, `Error retrieving category types: ${error.message}`);
+     }
+   }
 
   // Get a category type by ID
   @Get('/:id')

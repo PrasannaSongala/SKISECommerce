@@ -1,78 +1,198 @@
+// src/repositories/orderrequestforcancellationlist.repository.ts
+
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
 import OrderRequestForCancellationList from '@/models/orderrequestforcancellationlist';
 import OrderList from '@/models/OrderList';
+import Location from '@/models/location';
+import {
+  CreateOrderRequestForCancellationDto,
+  UpdateOrderRequestForCancellationDto,
+} from '@/dtos/orderrequestforcancellationlist.dto';
+import { SequelizeConnection } from '../models/sequelize';
+
+type CancellationStatus = 'Requested' | 'Approved' | 'Rejected' | 'Processed';
 
 @Service()
 export class OrderRequestForCancellationListRepository {
-  // Get all cancellation requests, optionally filtered by order ID or active status
-  public async getAllCancellationRequests(orderId?: number, active?: boolean): Promise<OrderRequestForCancellationList[]> {
+  // Fetch all cancellation requests with optional filters
+  public async getAllCancellationRequests(
+    orderId?: number,
+    active?: boolean,
+    status?: string
+  ): Promise<OrderRequestForCancellationList[]> {
     try {
       const queryOptions: any = {
-        include: [{ model: OrderList, as: 'OrderList' }],
+        include: [{ model: OrderList }, { model: Location }],
+        where: { isDeleted: false },
       };
 
-      // Filtering by orderId and active...
-      if (orderId) {
-        queryOptions.where = { orderId };
-      }
-      if (active !== undefined) {
-        queryOptions.where = { ...queryOptions.where, active };
-      }
+      if (orderId !== undefined) queryOptions.where.orderId = orderId;
+      if (active !== undefined) queryOptions.where.active = active;
+      if (status) queryOptions.where.status = status;
 
-      const cancellationRequests = await OrderRequestForCancellationList.findAll(queryOptions);
-      return cancellationRequests;
-    } catch (error) {
+      return await OrderRequestForCancellationList.findAll(queryOptions);
+    } catch (error: any) {
       throw new HttpException(500, `Error retrieving cancellation requests: ${error.message}`);
     }
   }
 
-  // Get a single cancellation request by its ID
-  public async getCancellationRequestById(cancellationRequestId: number): Promise<OrderRequestForCancellationList> {
+  // Fetch a single request by ID
+  public async getCancellationRequestById(id: number): Promise<OrderRequestForCancellationList> {
     try {
-      const cancellationRequest = await OrderRequestForCancellationList.findByPk(cancellationRequestId, {
-        include: ['OrderList'],
+      const request = await OrderRequestForCancellationList.findByPk(id, {
+        include: [OrderList, Location],
       });
 
-      if (!cancellationRequest) {
+      if (!request || request.isDeleted) {
         throw new HttpException(404, 'Cancellation request not found');
       }
 
-      return cancellationRequest;
-    } catch (error) {
+      return request;
+    } catch (error: any) {
       throw new HttpException(500, `Error retrieving cancellation request: ${error.message}`);
     }
   }
 
-  // Create a new cancellation request
-  public async createCancellationRequest(createCancellationDto: any): Promise<OrderRequestForCancellationList> {
+  // Fetch requests by location
+  public async getCancellationRequestsByLocationId(locationId: number): Promise<OrderRequestForCancellationList[]> {
     try {
-      const newCancellationRequest = await OrderRequestForCancellationList.create(createCancellationDto);
-      return newCancellationRequest;
-    } catch (error) {
+      return await OrderRequestForCancellationList.findAll({
+        where: {
+          locationId,
+          isDeleted: false,
+          status: ['Requested', 'Processed'], // Only open/pending requests
+        },
+        include: [OrderList, Location],
+        order: [['updatedAt', 'DESC']], // Optional: most recent first
+      });
+    } catch (error: any) {
+      throw new HttpException(500, `Error retrieving requests by location: ${error.message}`);
+    }
+  }
+  
+
+  // Create a new request with default status "Requested"
+  public async createCancellationRequest(
+    data: CreateOrderRequestForCancellationDto
+  ): Promise<OrderRequestForCancellationList> {
+    try {
+      return await OrderRequestForCancellationList.create({
+        ...data,
+        status: 'Requested',
+      });
+    } catch (error: any) {
       throw new HttpException(500, `Error creating cancellation request: ${error.message}`);
     }
   }
 
-  // Update a cancellation request by ID
-  public async updateCancellationRequestById(cancellationRequestId: number, updateCancellationDto: any): Promise<OrderRequestForCancellationList> {
+  // Update request by ID
+  public async updateCancellationRequestById(
+    id: number,
+    data: UpdateOrderRequestForCancellationDto
+  ): Promise<OrderRequestForCancellationList> {
     try {
-      const cancellationRequest = await this.getCancellationRequestById(cancellationRequestId);
-      const updatedCancellationRequest = await cancellationRequest.update(updateCancellationDto);
-      return updatedCancellationRequest;
-    } catch (error) {
+      const request = await this.getCancellationRequestById(id);
+      return await request.update(data);
+    } catch (error: any) {
       throw new HttpException(500, `Error updating cancellation request: ${error.message}`);
     }
   }
 
-  // Delete a cancellation request by ID
-  public async deleteCancellationRequestById(cancellationRequestId: number): Promise<{ message: string }> {
+  // Update only the status of a cancellation request
+  // Update only the status of a cancellation request
+// Update only the status of a cancellation request (allow any status change)
+public async updateCancellationRequestStatus(
+  id: number,
+  newStatus: CancellationStatus
+): Promise<OrderRequestForCancellationList> {
+  try {
+    const request = await this.getCancellationRequestById(id);
+
+    // Remove restriction to allow any status transition
+    return await request.update({ status: newStatus, reviewedAt: new Date() });
+  } catch (error: any) {
+    throw new HttpException(500, `Error updating request status: ${error.message}`);
+  }
+}
+
+
+
+  // Soft delete a cancellation request
+  public async deleteCancellationRequestById(id: number): Promise<{ message: string }> {
     try {
-      const cancellationRequest = await this.getCancellationRequestById(cancellationRequestId);
-      await cancellationRequest.destroy();
-      return { message: 'Cancellation request deleted successfully' };
-    } catch (error) {
+      const request = await this.getCancellationRequestById(id);
+      await request.update({ isDeleted: true });
+      return { message: 'Cancellation request deleted successfully (soft delete)' };
+    } catch (error: any) {
       throw new HttpException(500, `Error deleting cancellation request: ${error.message}`);
     }
   }
+
+  // Approve cancellation request and cancel the order in a transaction
+ // Approve cancellation request and cancel the order in a transaction
+public async approveCancellationRequest(id: number, orderId: number): Promise<void> {
+  const transaction = await SequelizeConnection.getSequelize().transaction();
+  try {
+    const request = await this.getCancellationRequestById(id);
+
+    // Removed check: if (request.status !== 'Requested') { ... }
+
+    await OrderRequestForCancellationList.update(
+      {
+        status: 'Approved',
+        reviewedAt: new Date(),
+      },
+      { where: { id }, transaction }
+    );
+
+    await OrderList.update(
+      {
+        orderStatus: 'Cancelled',
+      },
+      { where: { id: orderId }, transaction }
+    );
+
+    await transaction.commit();
+  } catch (error: any) {
+    await transaction.rollback();
+    throw new HttpException(500, `Error approving cancellation request: ${error.message}`);
+  }
+}
+
+
+  // Reject cancellation request
+  // Reject cancellation request
+public async rejectCancellationRequest(id: number): Promise<void> {
+  try {
+    const request = await this.getCancellationRequestById(id);
+
+    // Removed check: if (request.status !== 'Requested') { ... }
+
+    await request.update({
+      status: 'Rejected',
+      reviewedAt: new Date(),
+    });
+  } catch (error: any) {
+    throw new HttpException(500, `Error rejecting cancellation request: ${error.message}`);
+  }
+}
+
+  // Get all closed (approved or rejected) cancellation requests for a specific location
+  public async getClosedCancellationRequestsByLocationId(locationId: number): Promise<OrderRequestForCancellationList[]> {
+    try {
+      return await OrderRequestForCancellationList.findAll({
+        where: {
+          locationId,
+          isDeleted: false,
+          status: ['Approved', 'Rejected'], // status in ['Approved', 'Rejected']
+        },
+        include: [OrderList, Location],
+        order: [['updatedAt', 'DESC']], // Optional: newest first
+      });
+    } catch (error: any) {
+      throw new HttpException(500, `Error retrieving closed requests: ${error.message}`);
+    }
+  }
+
 }

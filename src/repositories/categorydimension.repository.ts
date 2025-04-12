@@ -1,3 +1,5 @@
+//src/repositories/categorydimension.repository.ts
+
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
 import CategoryDimension from '@/models/categorydimension';
@@ -6,34 +8,28 @@ import { CreateCategoryDimensionDto, UpdateCategoryDimensionDto } from '@/dtos/c
 
 @Service()
 export class CategoryDimensionRepository {
-  // Retrieve all CategoryDimensions with pagination and join with CategoryType
-  public async getAllCategoryDimensions(
-    page: number = 1,
-    pageSize: number = 100
-  ): Promise<{ categoryDimensions: CategoryDimension[], totalCount: number }> {
+  // Retrieve all CategoryDimensions without pagination and join with CategoryType
+  public async getAllCategoryDimensions(): Promise<{ categoryDimensions: CategoryDimension[], totalCount: number }> {
     try {
       const categoryDimensions = await CategoryDimension.findAll({
-        limit: pageSize,
-        offset: (page - 1) * pageSize,
         where: { isDeleted: 0 },
         include: [
           {
             model: CategoryType,
-            as: 'categoryType', 
-            attributes: ['id', 'type', 'name', 'displayRate', 'primaryDimension'], 
+            as: 'categoryType',
+            attributes: ['id', 'type', 'name', 'displayRate', 'primaryDimension'],
           },
         ],
       });
 
-      const totalCount = await CategoryDimension.count({
-        where: { isDeleted: 0 },
-      });
+      const totalCount = categoryDimensions.length;
 
       return { categoryDimensions, totalCount };
     } catch (error) {
       throw new HttpException(500, `Error retrieving category dimensions: ${error.message}`);
     }
   }
+
 
   // Get a CategoryDimension by ID with CategoryType join
   public async getCategoryDimensionById(categoryDimensionId: number): Promise<CategoryDimension> {

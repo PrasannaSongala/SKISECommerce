@@ -1,3 +1,5 @@
+//src/services/emailService.ts
+
 import AWS from 'aws-sdk';
 import nodemailer from 'nodemailer';
 import { BadRequestError } from 'utils/errors';

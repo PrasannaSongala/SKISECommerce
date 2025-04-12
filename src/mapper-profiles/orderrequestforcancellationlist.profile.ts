@@ -1,62 +1,72 @@
-import { OrderRequestForCancellationDto, CreateOrderRequestForCancellationDto, UpdateOrderRequestForCancellationDto, OrderRequestForCancellationResponseDto, OrderRequestForCancellationListResponseDto } from '@/dtos/orderrequestforcancellationlist.dto';
+// src/mapper-profiles/orderrequestforcancellationlist.profile.ts
+
+import {
+  OrderRequestForCancellationDto,
+  CreateOrderRequestForCancellationDto,
+  UpdateOrderRequestForCancellationDto,
+  OrderRequestForCancellationResponseDto,
+} from '@/dtos/orderrequestforcancellationlist.dto';
+
 import orderrequestforcancellationlist from '@/models/orderrequestforcancellationlist';
 import { MappingProfile, createMap, forMember, mapFrom } from '@automapper/core';
 
 export const orderRequestForCancellationProfile: MappingProfile = (mapper) => {
-  // Mapping from orderrequestforcancellationlist to OrderRequestForCancellationDto
+  // Model → DTO (Full)
   createMap(
     mapper,
     orderrequestforcancellationlist,
     OrderRequestForCancellationDto,
-    forMember((d) => d.reason, mapFrom((s: orderrequestforcancellationlist) => s.reason)),
-    forMember((d) => d.active, mapFrom((s: orderrequestforcancellationlist) => Boolean(s.active ? 1 : 0))),
-    forMember((d) => d.rejected, mapFrom((s: orderrequestforcancellationlist) => Boolean(s.rejected ? 1 : 0))),
-    forMember((d) => d.orderId, mapFrom((s: orderrequestforcancellationlist) => s.orderId))
+    forMember((d) => d.id, mapFrom((s) => s.id)),
+    forMember((d) => d.reason, mapFrom((s) => s.reason)),
+    forMember((d) => d.active, mapFrom((s) => Boolean(s.active))),
+    forMember((d) => d.rejected, mapFrom((s) => Boolean(s.rejected))),
+    forMember((d) => d.status, mapFrom((s) => s.status)),
+    forMember((d) => d.orderId, mapFrom((s) => s.orderId)),
+    forMember((d) => d.locationId, mapFrom((s) => s.locationId)),
+    forMember((d) => d.createdAt, mapFrom((s) => s.createdAt)),
+    forMember((d) => d.updatedAt, mapFrom((s) => s.updatedAt)),
   );
 
-  // Mapping from CreateOrderRequestForCancellationDto to orderrequestforcancellationlist model
+  // DTO (Create) → Model
   createMap(
     mapper,
     CreateOrderRequestForCancellationDto,
     orderrequestforcancellationlist,
-    forMember((d) => d.reason, mapFrom((s: CreateOrderRequestForCancellationDto) => s.reason)),
-    forMember((d) => d.active, mapFrom((s: CreateOrderRequestForCancellationDto) => Boolean(s.active ? 1 : 0))),
-    forMember((d) => d.rejected, mapFrom((s: CreateOrderRequestForCancellationDto) => Boolean(s.rejected ? 1 : 0))),
-    forMember((d) => d.orderId, mapFrom((s: CreateOrderRequestForCancellationDto) => s.orderId))
+    forMember((d) => d.reason, mapFrom((s) => s.reason ?? null)),
+    forMember((d) => d.active, mapFrom((s) => s.active ?? false)),
+    forMember((d) => d.rejected, mapFrom((s) => s.rejected ?? false)),
+    forMember((d) => d.status, mapFrom((s) => s.status ?? null)),
+    forMember((d) => d.orderId, mapFrom((s) => s.orderId ?? null)),
+    forMember((d) => d.locationId, mapFrom((s) => s.locationId)),
   );
 
-  // Mapping from UpdateOrderRequestForCancellationDto to orderrequestforcancellationlist model
+  // DTO (Update) → Model
   createMap(
     mapper,
     UpdateOrderRequestForCancellationDto,
     orderrequestforcancellationlist,
-    forMember((d) => d.reason, mapFrom((s: UpdateOrderRequestForCancellationDto) => s.reason ?? null)),
-    forMember((d) => d.active, mapFrom((s: UpdateOrderRequestForCancellationDto) => (s.active !== undefined ? Boolean(s.active ? 1 : 0) : null))),
-    forMember((d) => d.rejected, mapFrom((s: UpdateOrderRequestForCancellationDto) => (s.rejected !== undefined ? Boolean(s.rejected ? 1 : 0) : null))),
-    forMember((d) => d.orderId, mapFrom((s: UpdateOrderRequestForCancellationDto) => s.orderId ?? null))
+    forMember((d) => d.id, mapFrom((s) => s.id ?? null)),
+    forMember((d) => d.reason, mapFrom((s) => s.reason ?? null)),
+    forMember((d) => d.active, mapFrom((s) => s.active ?? null)),
+    forMember((d) => d.rejected, mapFrom((s) => s.rejected ?? null)),
+    forMember((d) => d.status, mapFrom((s) => s.status ?? null)),
+    forMember((d) => d.orderId, mapFrom((s) => s.orderId ?? null)),
+    forMember((d) => d.locationId, mapFrom((s) => s.locationId ?? null)),
   );
 
-  // Mapping from orderrequestforcancellationlist to OrderRequestForCancellationResponseDto
+  // Model → Response DTO
   createMap(
     mapper,
     orderrequestforcancellationlist,
     OrderRequestForCancellationResponseDto,
-    forMember((d) => d.id, mapFrom((s: orderrequestforcancellationlist) => s.id)),
-    forMember((d) => d.reason, mapFrom((s: orderrequestforcancellationlist) => s.reason)),
-    forMember((d) => d.active, mapFrom((s: orderrequestforcancellationlist) => Boolean(s.active ? 1 : 0))),
-    forMember((d) => d.rejected, mapFrom((s: orderrequestforcancellationlist) => Boolean(s.rejected ? 1 : 0))),
-    forMember((d) => d.orderId, mapFrom((s: orderrequestforcancellationlist) => s.orderId))
-  );
-
-  // Mapping from orderrequestforcancellationlist to OrderRequestForCancellationListResponseDto
-  createMap(
-    mapper,
-    orderrequestforcancellationlist,
-    OrderRequestForCancellationListResponseDto,
-    forMember((d) => d.id, mapFrom((s: orderrequestforcancellationlist) => s.id)),
-    forMember((d) => d.reason, mapFrom((s: orderrequestforcancellationlist) => s.reason)),
-    forMember((d) => d.active, mapFrom((s: orderrequestforcancellationlist) => Boolean(s.active ? 1 : 0))),
-    forMember((d) => d.rejected, mapFrom((s: orderrequestforcancellationlist) => Boolean(s.rejected ? 1 : 0))),
-    forMember((d) => d.orderId, mapFrom((s: orderrequestforcancellationlist) => s.orderId))
+    forMember((d) => d.id, mapFrom((s) => s.id)),
+    forMember((d) => d.reason, mapFrom((s) => s.reason)),
+    forMember((d) => d.active, mapFrom((s) => Boolean(s.active))),
+    forMember((d) => d.rejected, mapFrom((s) => Boolean(s.rejected))),
+    forMember((d) => d.status, mapFrom((s) => s.status)),
+    forMember((d) => d.orderId, mapFrom((s) => s.orderId)),
+    forMember((d) => d.locationId, mapFrom((s) => s.locationId)),
+    forMember((d) => d.createdAt, mapFrom((s) => s.createdAt)),
+    forMember((d) => d.updatedAt, mapFrom((s) => s.updatedAt)),
   );
 };

@@ -1,3 +1,5 @@
+// src/services/contactus.service.ts
+
 import { Service } from 'typedi';
 import { ContactUsRepository } from '@/repositories/contactus.repository';
 import { HttpException } from '@/exceptions/HttpException';
@@ -23,15 +25,36 @@ export class ContactUsService {
     }
   }
 
-  // Get all contact messages without pagination
+  // Get all contact messages
   async getAllMessages(): Promise<ContactUsDto[]> {
     try {
       const messages = await this.contactUsRepository.getAllMessages();
-      const mappedMessages = this.mapperManager.mapper.mapArray(messages, ContactUs, ContactUsDto);
-      return mappedMessages;
+      return this.mapperManager.mapper.mapArray(messages, ContactUs, ContactUsDto);
     } catch (error) {
       console.error('Error in ContactUsService while fetching all messages:', error);
       throw new HttpException(500, `Failed to fetch contact messages: ${error.message}`);
+    }
+  }
+
+  // Get only active queries for a specific location
+  async getActiveQueries(locationId: number): Promise<ContactUsDto[]> {
+    try {
+      const activeMessages = await this.contactUsRepository.getActiveQueries(locationId);
+      return this.mapperManager.mapper.mapArray(activeMessages, ContactUs, ContactUsDto);
+    } catch (error) {
+      console.error('Error in ContactUsService while fetching active queries:', error);
+      throw new HttpException(500, `Failed to fetch active queries: ${error.message}`);
+    }
+  }
+
+  // Get only closed/resolved queries for a specific location
+  async getClosedQueries(locationId: number): Promise<ContactUsDto[]> {
+    try {
+      const closedMessages = await this.contactUsRepository.getClosedQueries(locationId);
+      return this.mapperManager.mapper.mapArray(closedMessages, ContactUs, ContactUsDto);
+    } catch (error) {
+      console.error('Error in ContactUsService while fetching closed queries:', error);
+      throw new HttpException(500, `Failed to fetch closed queries: ${error.message}`);
     }
   }
 
@@ -61,7 +84,7 @@ export class ContactUsService {
   // Delete a contact message by ID
   async deleteMessageById(id: number): Promise<{ message: string }> {
     try {
-      const result = await this.contactUsRepository.deleteMessageById(id);
+      await this.contactUsRepository.deleteMessageById(id);
       return { message: `Message with ID ${id} was successfully deleted.` };
     } catch (error) {
       console.error(`Error in ContactUsService while deleting message by ID ${id}:`, error);

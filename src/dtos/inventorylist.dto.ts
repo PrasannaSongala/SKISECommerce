@@ -1,4 +1,4 @@
-//src/dtos/inventorylist.dto.ts
+// src/dtos/inventorylist.dto.ts
 
 import { AutoMap } from '@automapper/classes';
 import { IsBoolean, IsOptional, IsInt, IsString, Length } from 'class-validator';
@@ -13,7 +13,7 @@ export class InventoryListDto {
 
   @AutoMap()
   @IsString()
-  @Length(1, 50)  
+  @Length(1, 50)
   public name!: string;
 
   @AutoMap()
@@ -34,16 +34,14 @@ export class InventoryListDto {
   @Type(() => Number)
   public locationId?: number | null;
 
-  @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;  
+  
 }
 
 // DTO for Creating an Inventory List
 export class CreateInventoryListDto {
   @AutoMap()
   @IsString()
-  @Length(1, 50)  
+  @Length(1, 50)
   public name!: string;
 
   @AutoMap()
@@ -64,9 +62,7 @@ export class CreateInventoryListDto {
   @Type(() => Number)
   public locationId?: number | null;
 
-  @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;
+  
 }
 
 // DTO for Updating an Inventory List
@@ -80,7 +76,7 @@ export class UpdateInventoryListDto {
   @AutoMap()
   @IsOptional()
   @IsString()
-  @Length(1, 50)  
+  @Length(1, 50)
   public name?: string;
 
   @AutoMap()
@@ -101,10 +97,6 @@ export class UpdateInventoryListDto {
   @Type(() => Number)
   public locationId?: number | null;
 
-  @AutoMap()
-  @IsOptional()
-  @IsBoolean()
-  public isDisabled?: boolean;
 }
 
 // DTO for Inventory List Response (Single/Multiple)
@@ -116,7 +108,7 @@ export class InventoryListResponseDto {
 
   @AutoMap()
   @IsString()
-  @Length(1, 50)  
+  @Length(1, 50)
   public name!: string;
 
   @AutoMap()
@@ -138,23 +130,22 @@ export class InventoryListResponseDto {
   public locationId?: number | null;
 
   @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;
+  @IsOptional()
+  @IsString()
+  public brandName?: string;
 
   @AutoMap()
+  @IsOptional()
   @IsString()
-  public brandName?: string; 
+  public categoryName?: string;
 
   @AutoMap()
+  @IsOptional()
   @IsString()
-  public categoryName?: string; 
-
-  @AutoMap()
-  @IsString()
-  public locationName?: string; 
+  public locationName?: string;
 }
 
-// Refactored DTO for Inventory List Response (for lists)
+// DTO for Inventory List List Response
 export class InventoryListListResponseDto {
   @AutoMap()
   @IsInt()
@@ -163,7 +154,7 @@ export class InventoryListListResponseDto {
 
   @AutoMap()
   @IsString()
-  @Length(1, 50)  
+  @Length(1, 50)
   public name!: string;
 
   @AutoMap()
@@ -184,19 +175,20 @@ export class InventoryListListResponseDto {
   @Type(() => Number)
   public locationId?: number | null;
 
-  @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;
+  
 
   @AutoMap()
+  @IsOptional()
   @IsString()
   public brandName?: string;
 
   @AutoMap()
+  @IsOptional()
   @IsString()
   public categoryName?: string;
 
   @AutoMap()
+  @IsOptional()
   @IsString()
   public locationName?: string;
 }

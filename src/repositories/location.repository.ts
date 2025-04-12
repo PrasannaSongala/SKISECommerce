@@ -7,13 +7,22 @@ import { CreateLocationDto, UpdateLocationDto } from '@/dtos/location.dto';
 
 @Service()
 export class LocationsRepository {
-  // Retrieve all locations with pagination (with total count)
-  public async getAllLocations(page: number = 1, pageSize: number = 100): Promise<{ locations: Location[]; total: number }> {
+  // Retrieve all locations (without pagination)
+  public async getAllLocations(): Promise<{ locations: Location[]; total: number }> {
     try {
-      const { rows: locations, count: total } = await Location.findAndCountAll({
-        attributes: ['id', 'name', 'address', 'city', 'state', 'pincode', 'wishMessage', 'carouselImage', 'latitude', 'longitude'],
-        limit: pageSize,
-        offset: (page - 1) * pageSize,
+      const locations = await Location.findAll({
+        attributes: [
+          'id',
+          'name',
+          'address',
+          'city',
+          'state',
+          'pincode',
+          'wishMessage',
+          'carouselImage',
+          'latitude',
+          'longitude',
+        ],
         raw: true,
       });
 
@@ -22,7 +31,7 @@ export class LocationsRepository {
         location.longitude = location.longitude ? parseFloat(location.longitude.toString()) : null;
       });
 
-      return { locations, total };
+      return { locations, total: locations.length };
     } catch (error) {
       console.error('Error retrieving locations:', error);
       throw new HttpException(500, `Error retrieving locations: ${error.message}`);

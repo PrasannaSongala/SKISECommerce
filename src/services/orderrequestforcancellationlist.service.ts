@@ -1,11 +1,19 @@
-//src/services/orderrequestforcancellationlist.service.ts
+// src/services/orderrequestforcancellationlist.service.ts
 
 import { Service } from 'typedi';
 import { OrderRequestForCancellationListRepository } from '@/repositories/orderrequestforcancellationlist.repository';
 import { HttpException } from '@/exceptions/HttpException';
 import { AutoMapperManager } from '@/mapper-profiles/mapper';
-import { OrderRequestForCancellationDto, CreateOrderRequestForCancellationDto, UpdateOrderRequestForCancellationDto, OrderRequestForCancellationResponseDto, OrderRequestForCancellationListResponseDto } from '@/dtos/orderrequestforcancellationlist.dto';
-import OrderRequestForCancellation from '@/models/orderrequestforcancellationlist';
+
+import {
+  CreateOrderRequestForCancellationDto,
+  UpdateOrderRequestForCancellationDto,
+  OrderRequestForCancellationResponseDto,
+} from '@/dtos/orderrequestforcancellationlist.dto';
+
+import OrderRequestForCancellationList from '@/models/orderrequestforcancellationlist';
+
+type CancellationStatus = 'Requested' | 'Approved' | 'Rejected' | 'Processed';
 
 @Service()
 export class OrderRequestForCancellationListService {
@@ -14,59 +22,132 @@ export class OrderRequestForCancellationListService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
-  // Helper function for mapping order request for cancellation
-  private mapOrderRequestForCancellationItem(orderRequestForCancellation: OrderRequestForCancellation): OrderRequestForCancellationResponseDto {
-    return this.autoMapper.mapper.map(orderRequestForCancellation, OrderRequestForCancellation, OrderRequestForCancellationResponseDto);
+  private mapOrderRequestForCancellationItem(
+    orderRequest: OrderRequestForCancellationList
+  ): OrderRequestForCancellationResponseDto {
+    return this.autoMapper.mapper.map(
+      orderRequest,
+      OrderRequestForCancellationList,
+      OrderRequestForCancellationResponseDto
+    );
   }
 
-  // Get all cancellation requests with optional filters for order ID and active status
-  async findAll(orderId?: number, active?: boolean): Promise<{ cancellationRequests: OrderRequestForCancellationListResponseDto[] }> {
+  private mapOrderRequestList(
+    items: OrderRequestForCancellationList[]
+  ): OrderRequestForCancellationResponseDto[] {
+    return items.map(item => this.mapOrderRequestForCancellationItem(item));
+  }
+
+  async findAll(
+    orderId?: number,
+    active?: boolean,
+    status?: string
+  ): Promise<{ cancellationRequests: OrderRequestForCancellationResponseDto[] }> {
     try {
-      const cancellationRequests = await this.orderRequestForCancellationListRepository.getAllCancellationRequests(orderId, active);
-      const cancellationDtos = cancellationRequests.map(request => this.mapOrderRequestForCancellationItem(request));  
-      return { cancellationRequests: cancellationDtos };
+      const requests = await this.orderRequestForCancellationListRepository.getAllCancellationRequests(
+        orderId,
+        active,
+        status
+      );
+      return { cancellationRequests: this.mapOrderRequestList(requests) };
     } catch (error) {
       throw new HttpException(500, `Error retrieving cancellation requests: ${error.message}`);
     }
   }
 
-  // Get a cancellation request by its ID
-  async getCancellationRequestById(cancellationRequestId: number): Promise<OrderRequestForCancellationResponseDto> {
+  async getCancellationRequestById(id: number): Promise<OrderRequestForCancellationResponseDto> {
     try {
-      const cancellationRequest = await this.orderRequestForCancellationListRepository.getCancellationRequestById(cancellationRequestId);
-      return this.mapOrderRequestForCancellationItem(cancellationRequest);  
+      const request = await this.orderRequestForCancellationListRepository.getCancellationRequestById(id);
+      return this.mapOrderRequestForCancellationItem(request);
     } catch (error) {
       throw new HttpException(500, `Error retrieving cancellation request: ${error.message}`);
     }
   }
 
-  // Create a new cancellation request
-  async createCancellationRequest(createCancellationDto: CreateOrderRequestForCancellationDto): Promise<OrderRequestForCancellationResponseDto> {
+  async getCancellationRequestsByLocationId(
+    locationId: number
+  ): Promise<{ cancellationRequests: OrderRequestForCancellationResponseDto[] }> {
     try {
-      const newCancellationRequest = await this.orderRequestForCancellationListRepository.createCancellationRequest(createCancellationDto);
-      return this.mapOrderRequestForCancellationItem(newCancellationRequest);  
+      const requests = await this.orderRequestForCancellationListRepository.getCancellationRequestsByLocationId(locationId);
+      return { cancellationRequests: this.mapOrderRequestList(requests) };
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving requests by location: ${error.message}`);
+    }
+  }
+  
+
+  async createCancellationRequest(
+    dto: CreateOrderRequestForCancellationDto
+  ): Promise<OrderRequestForCancellationResponseDto> {
+    try {
+      const created = await this.orderRequestForCancellationListRepository.createCancellationRequest(dto);
+      return this.mapOrderRequestForCancellationItem(created);
     } catch (error) {
       throw new HttpException(500, `Error creating cancellation request: ${error.message}`);
     }
   }
 
-  // Update a cancellation request by its ID
-  async updateCancellationRequestById(cancellationRequestId: number, updateCancellationDto: UpdateOrderRequestForCancellationDto): Promise<OrderRequestForCancellationResponseDto> {
+  async updateCancellationRequestById(
+    id: number,
+    dto: UpdateOrderRequestForCancellationDto
+  ): Promise<OrderRequestForCancellationResponseDto> {
     try {
-      const updatedCancellationRequest = await this.orderRequestForCancellationListRepository.updateCancellationRequestById(cancellationRequestId, updateCancellationDto);
-      return this.mapOrderRequestForCancellationItem(updatedCancellationRequest);  
+      const updated = await this.orderRequestForCancellationListRepository.updateCancellationRequestById(id, dto);
+      return this.mapOrderRequestForCancellationItem(updated);
     } catch (error) {
       throw new HttpException(500, `Error updating cancellation request: ${error.message}`);
     }
   }
 
-  // Delete a cancellation request by its ID
-  async deleteCancellationRequestById(cancellationRequestId: number): Promise<{ message: string }> {
+  async updateCancellationRequestStatus(
+    id: number,
+    status: CancellationStatus
+  ): Promise<OrderRequestForCancellationResponseDto> {
     try {
-      await this.orderRequestForCancellationListRepository.deleteCancellationRequestById(cancellationRequestId);
-      return { message: 'Cancellation request deleted successfully' };
+      const updated = await this.orderRequestForCancellationListRepository.updateCancellationRequestStatus(id, status);
+      return this.mapOrderRequestForCancellationItem(updated);
+    } catch (error) {
+      throw new HttpException(500, `Error updating status: ${error.message}`);
+    }
+  }
+  
+
+  async deleteCancellationRequestById(id: number): Promise<{ message: string }> {
+    try {
+      return await this.orderRequestForCancellationListRepository.deleteCancellationRequestById(id);
     } catch (error) {
       throw new HttpException(500, `Error deleting cancellation request: ${error.message}`);
     }
   }
+
+  async approveCancellationRequest(id: number, orderId: number): Promise<{ message: string }> {
+    try {
+      await this.orderRequestForCancellationListRepository.approveCancellationRequest(id, orderId);
+      return { message: 'Cancellation request approved and order canceled successfully' };
+    } catch (error) {
+      throw new HttpException(500, `Error approving cancellation request: ${error.message}`);
+    }
+  }
+
+  async rejectCancellationRequest(id: number): Promise<{ message: string }> {
+    try {
+      await this.orderRequestForCancellationListRepository.rejectCancellationRequest(id);
+      return { message: 'Cancellation request rejected successfully' };
+    } catch (error) {
+      throw new HttpException(500, `Error rejecting cancellation request: ${error.message}`);
+    }
+  }
+
+
+  async getClosedCancellationRequestsByLocationId(
+    locationId: number
+  ): Promise<{ cancellationRequests: OrderRequestForCancellationResponseDto[] }> {
+    try {
+      const requests = await this.orderRequestForCancellationListRepository.getClosedCancellationRequestsByLocationId(locationId);
+      return { cancellationRequests: this.mapOrderRequestList(requests) };
+    } catch (error) {
+      throw new HttpException(500, `Error retrieving closed requests by location: ${error.message}`);
+    }
+  }
+  
 }
