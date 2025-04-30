@@ -1,3 +1,5 @@
+//src/dtos/homepage.dto.ts
+
 export class HomepageDTO {
   id: string;
   logo?: string[];
@@ -6,6 +8,7 @@ export class HomepageDTO {
     carouselImage?: string[];
     productlist?: {
       [key: string]: { // Dynamic product types (Cement, Steel, etc.)
+        id: number;
         images: string[];
         name: string;
         primaryRate?: number;

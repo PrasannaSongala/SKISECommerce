@@ -87,10 +87,12 @@ ProductList.init(
     },
     isDeleted: {
       type: DataTypes.BOOLEAN,
+      allowNull: true,
       defaultValue: false,
     },
     isDisabled: {
       type: DataTypes.BOOLEAN,
+      allowNull: true,
       defaultValue: false,
     },
     length: {

@@ -15,20 +15,33 @@ export class CategoryTypeController {
   constructor(private readonly categoryTypeService: CategoryTypeService) {}
 
    // Get all category types without pagination
-   @Get('')
-   @OpenAPI({
-     summary: 'Get all category types',
-     description: 'Returns a list of all category types',
-   })
-   async getCategoryTypes(): Promise<{ categoryTypes: CategoryTypeDto[], totalCount: number }> {
-     try {
-       const { categoryTypes, totalCount } = await this.categoryTypeService.getCategoryTypes();
-       return { categoryTypes, totalCount };
-     } catch (error) {
-       console.error('Error in getCategoryTypes controller:', error);
-       throw new HttpException(500, `Error retrieving category types: ${error.message}`);
-     }
-   }
+// In src/controllers/categorytypes.controller.ts
+
+@Get('')
+@OpenAPI({
+  summary: 'Get all category types with optional active/inactive filter',
+  description: 'Returns a list of all category types, optionally filtered by their active status',
+})
+async getCategoryTypes(
+  @QueryParam('isActive') isActive?: string
+): Promise<{ categoryTypes: CategoryTypeDto[]; totalCount: number }> {
+  try {
+    // Fetch all category types from the service
+    const { categoryTypes, totalCount } = await this.categoryTypeService.getCategoryTypes();
+
+    // If 'isActive' query parameter is provided, filter the category types
+    const filteredCategoryTypes = isActive
+      ? categoryTypes.filter(type => (isActive === 'true' ? !type.isDisabled : type.isDisabled))
+      : categoryTypes; // If no filter, return all
+
+    // Return the filtered or all category types
+    return { categoryTypes: filteredCategoryTypes, totalCount: filteredCategoryTypes.length };
+  } catch (error) {
+    console.error('Error in getCategoryTypes controller:', error);
+    throw new HttpException(500, `Error retrieving category types: ${error.message}`);
+  }
+}
+
 
   // Get a category type by ID
   @Get('/:id')
@@ -110,4 +123,30 @@ export class CategoryTypeController {
       throw new HttpException(500, `Error deleting category type: ${error.message}`);
     }
   }
+
+  // Enable or disable a category type
+@Put('/:id/toggle-status')
+@OpenAPI({
+  summary: 'Enable or Disable a category type',
+  description: 'Sets isDisabled to true or false for the given category type by ID',
+})
+async toggleCategoryTypeStatus(
+  @Param('id') id: number,
+  @Body() body: { isDisabled: boolean }
+): Promise<{ message: string; categoryTypeId: number }> {
+  try {
+    await this.categoryTypeService.updateCategoryTypeById(id, { isDisabled: body.isDisabled } as UpdateCategoryTypeDto);
+    return {
+      message: `Category type ${body.isDisabled ? 'disabled' : 'enabled'} successfully`,
+      categoryTypeId: id,
+    };
+  } catch (error) {
+    console.error(`Error in toggleCategoryTypeStatus controller for category type ID ${id}:`, error);
+    if (error.status === 404) {
+      throw new HttpException(404, `Category type with ID ${id} not found`);
+    }
+    throw new HttpException(500, `Error updating category type status: ${error.message}`);
+  }
+}
+
 }

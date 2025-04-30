@@ -1,3 +1,5 @@
+//src/controllers/homepage.controller.ts
+
 import { JsonController, Get } from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 import { Service } from 'typedi';

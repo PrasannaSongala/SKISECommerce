@@ -101,4 +101,21 @@ export class SellerListService {
         throw new HttpException(500, `Failed to fetch sellers for location: ${error.message}`);
       }
     }
+
+    // Toggle the isDisabled status of a seller
+async toggleSellerStatus(sellerId: number): Promise<boolean> {
+  try {
+    const seller = await this.sellerListRepository.getSellerById(sellerId);
+    if (!seller) {
+      throw new HttpException(404, `Seller with ID ${sellerId} not found`);
+    }
+
+    const newStatus = !seller.isDisabled;
+    await this.sellerListRepository.updateSellerById(sellerId, { isDisabled: newStatus });
+    return newStatus;
+  } catch (error) {
+    throw new HttpException(500, `Error toggling seller status: ${error.message}`);
+  }
+}
+
 }

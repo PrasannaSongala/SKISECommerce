@@ -1,3 +1,5 @@
+//src/mapper-profiles/paymenttransactions.profile.ts
+
 import { PaymentTransactionDto, CreatePaymentTransactionDto, UpdatePaymentTransactionDto, PaymentTransactionListResponseDto, PaymentTransactionResponseDto } from '@/dtos/paymenttransactions.dto';
 import  PaymentTransaction  from '@/models/paymentTransactions';  
 import { MappingProfile, createMap, forMember, mapFrom } from '@automapper/core';
@@ -33,6 +35,8 @@ export const paymentTransactionsProfile: MappingProfile = (mapper) => {
     forMember((d) => d.transactionNumber, mapFrom((s: CreatePaymentTransactionDto) => s.transactionNumber)),
     forMember((d) => d.isDeleted, mapFrom((s: CreatePaymentTransactionDto) => s.isDeleted)),
     forMember((d) => d.orderId, mapFrom((s: CreatePaymentTransactionDto) => s.orderId)),
+    forMember((d) => d.paymentDate, mapFrom((s: CreatePaymentTransactionDto) => s.paymentDate))
+
   );
 
   // Mapping from UpdatePaymentTransactionDto to PaymentTransaction model

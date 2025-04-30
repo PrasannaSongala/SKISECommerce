@@ -25,7 +25,9 @@ createMap(
     forMember((d) => d.alternateMobile, mapFrom((s: sellerlist) => s.alternateMobile)),
     forMember((d) => d.createdAt, mapFrom((s: sellerlist) => s.createdAt)),
     forMember((d) => d.updatedAt, mapFrom((s: sellerlist) => s.updatedAt)),
-    forMember((d) => d.locationId, mapFrom((s: sellerlist) => s.locationId))
+    forMember((d) => d.locationId, mapFrom((s: sellerlist) => s.locationId)),
+    forMember((d) => d.isDisabled, mapFrom((s: sellerlist) => s.isDisabled)),
+
   );
   
   // Mapping from CreateSellerDto to sellerlist
@@ -45,6 +47,7 @@ createMap(
     forMember((d) => d.state, mapFrom((s: CreateSellerDto) => s.state)),
     forMember((d) => d.alternateMobile, mapFrom((s: CreateSellerDto) => s.alternateMobile)),
     forMember((d) => d.locationId, mapFrom((s: CreateSellerDto) => s.locationId)),
+    forMember((d) => d.isDisabled, mapFrom((s: CreateSellerDto) => s.isDisabled)),
 
   );
   
@@ -65,6 +68,7 @@ createMap(
     forMember((d) => d.city, mapFrom((s: UpdateSellerListDto) => s.city)),
     forMember((d) => d.state, mapFrom((s: UpdateSellerListDto) => s.state)),
     forMember((d) => d.alternateMobile, mapFrom((s: UpdateSellerListDto) => s.alternateMobile)),
+    forMember((d) => d.isDisabled, mapFrom((s: UpdateSellerListDto) => s.isDisabled)),
 
   );
   
@@ -88,6 +92,8 @@ createMap(
     forMember((d) => d.createdAt, mapFrom((s: sellerlist) => s.createdAt)),
     forMember((d) => d.updatedAt, mapFrom((s: sellerlist) => s.updatedAt)),
     forMember((d) => d.locationId, mapFrom((s: sellerlist) => s.locationId)),
+    forMember((d) => d.isDisabled, mapFrom((s: sellerlist) => s.isDisabled)),
+
   );
   
 };

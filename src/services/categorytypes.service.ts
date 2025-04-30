@@ -64,4 +64,21 @@ export class CategoryTypeService {
       throw new HttpException(500, `Error deleting category type: ${error.message}`);
     }
   }
+
+  // Toggle the isDisabled status of a category type
+async toggleCategoryTypeStatus(categoryTypeId: number): Promise<boolean> {
+  try {
+    const categoryType = await this.categoryTypeRepository.getCategoryTypeById(categoryTypeId);
+    if (!categoryType) {
+      throw new HttpException(404, `Category type with ID ${categoryTypeId} not found`);
+    }
+
+    const newStatus = !categoryType.isDisabled;
+    await this.categoryTypeRepository.updateCategoryTypeById(categoryTypeId, { isDisabled: newStatus });
+    return newStatus;
+  } catch (error) {
+    throw new HttpException(500, `Error toggling category type status: ${error.message}`);
+  }
+}
+
 }

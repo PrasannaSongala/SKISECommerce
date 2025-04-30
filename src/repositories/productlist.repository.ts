@@ -1,4 +1,4 @@
-//src/repositories/productlist.repository.ts
+// src/repositories/productlist.repository.ts
 
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
@@ -17,56 +17,63 @@ export class ProductListRepository {
     brandId?: number,
     isActive?: boolean,
     searchQuery?: string,
-    page: number = 1, 
-    pageSize: number = 100 
-  ): Promise<{ products: ProductList[], total: number }> {
+  ): Promise<ProductList[]> {
     try {
-      if (page < 1) page = 1;
-      if (pageSize < 1) pageSize = 100;
-  
-      const whereConditions: any = { isDeleted: false };
-  
+      const whereConditions: any = { 
+        isDeleted: false, 
+        isDisabled: false 
+      };
+
+      // Add optional filters
       if (locationId) whereConditions.locationId = locationId;
       if (categoryId) whereConditions.categoryId = categoryId;
       if (brandId) whereConditions.brandId = brandId;
-      if (typeof isActive !== 'undefined') whereConditions.isDisabled = !isActive;
-      
-      //  search filter
+
+      // Active/inactive filter (default: active)
+      whereConditions.isDisabled = typeof isActive === 'undefined' ? false : !isActive;
+
+      // Search by name or description
       if (searchQuery) {
         whereConditions[Op.or] = [
           { name: { [Op.like]: `%${searchQuery}%` } },
           { description: { [Op.like]: `%${searchQuery}%` } }
         ];
       }
-  
-      const total = await ProductList.count({ where: whereConditions });
-  
-      console.log(`Page: ${page}, PageSize: ${pageSize}, Offset: ${(page - 1) * pageSize}, Search: ${searchQuery}`);
-  
+
+      // Fetch all matching products
       const products = await ProductList.findAll({
         where: whereConditions,
-        attributes:[
-          'id','name','imageLink','description','primaryRate','cgstPercent','igstPercent','sgstPercent','conversionRatio',
-          'hsnCode','isDeleted','isDisabled','createdAt','updatedAt','categoryId','brandId','inventoryId',
-          'locationId','Rodprice','length','breadth','height','thickness','diameter','grade','angle','shape'
+        attributes: [
+          'id', 'name', 'imageLink', 'description', 'primaryRate', 'cgstPercent', 'igstPercent', 'sgstPercent',
+          'conversionRatio', 'hsnCode', 'isDeleted', 'isDisabled', 'createdAt', 'updatedAt',
+          'categoryId', 'brandId', 'inventoryId', 'locationId',
+          'Rodprice', 'length', 'breadth', 'height', 'thickness', 'diameter', 'grade', 'angle', 'shape'
         ],
         include: [
-          { model: CategoryTypes, attributes: [['id', 'categoryId'], 'type', 'name'] },
-          { model: BrandList, attributes: [['id', 'brandId'], ['name', 'brandName']] },
-          { model: InventoryList, attributes: [['id', 'inventoryId'], ['name', 'inventoryName']] },
-          { model: Locations, attributes: [['id', 'locationId'], ['name', 'locationName'], ['city', 'locationCity']] }
+          {
+            model: CategoryTypes,
+            attributes: [['id', 'categoryId'], 'type', 'name'],
+            where: { isDisabled: false },
+            required: false // LEFT JOIN
+          },
+          {
+            model: BrandList,
+            attributes: [['id', 'brandId'], ['name', 'brandName']],
+            where: { isDisabled: false },
+            required: false // LEFT JOIN
+          },
+          
         ],
         raw: true,
-        nest: true,
-        limit: pageSize,
-        offset: (page - 1) * pageSize,
+        nest: true
       });
-  
-      return { products, total };
+
+      return products;
     } catch (error) {
       throw new HttpException(500, `Error retrieving products: ${error.message}`);
     }
   }
+  
   
   // Get a single product by its ID
   public async getProductById(productId: number): Promise<ProductList | null> {
@@ -74,9 +81,9 @@ export class ProductListRepository {
       return await ProductList.findOne({
         where: { id: productId, isDeleted: false },
         attributes: [
-          'id','name','imageLink','description','primaryRate','cgstPercent','igstPercent','sgstPercent','conversionRatio',
-          'hsnCode','isDeleted','isDisabled','createdAt','updatedAt','categoryId','brandId','inventoryId',
-          'locationId','Rodprice','length','breadth','height','thickness','diameter','grade','angle','shape'
+          'id', 'name', 'imageLink', 'description', 'primaryRate', 'cgstPercent', 'igstPercent', 'sgstPercent', 'conversionRatio',
+          'hsnCode', 'isDeleted', 'isDisabled', 'createdAt', 'updatedAt', 'categoryId', 'brandId', 'inventoryId',
+          'locationId', 'Rodprice', 'length', 'breadth', 'height', 'thickness', 'diameter', 'grade', 'angle', 'shape'
         ],
         include: [
           { model: CategoryTypes, attributes: [['id', 'categoryId'], 'type', 'name'] },
@@ -90,11 +97,9 @@ export class ProductListRepository {
     }
   }
   
-
   // Create a new product
   public async createProduct(createProductDto: any): Promise<ProductList> {
     try {
-      await this.validateAssociations(createProductDto);
       return await ProductList.create(createProductDto);
     } catch (error) {
       throw new HttpException(500, `Error creating product: ${error.message}`);
@@ -106,9 +111,12 @@ export class ProductListRepository {
     try {
       const product = await this.getProductById(productId);
       if (!product) return null;
-      await this.validateAssociations(updateProductDto);
-      await product.update(updateProductDto); 
-      return product; 
+
+      // Update the product with the new values, including isDisabled if provided
+      await product.update(updateProductDto);
+
+      // Return the updated product
+      return product;
     } catch (error) {
       throw new HttpException(500, `Error updating product with ID ${productId}: ${error.message}`);
     }
@@ -127,35 +135,5 @@ export class ProductListRepository {
     } catch (error) {
       throw new HttpException(500, `Error deleting product with ID ${productId}: ${error.message}`);
     }
-  }
-
-  // Toggle the active status of a product
-  public async toggleProductActiveStatus(productId: number, isActive: boolean): Promise<ProductList | null> {
-    try {
-      const product = await this.getProductById(productId);
-      if (!product) return null;
-      if (isActive && !await this.checkBrandAndCategoryActive(product)) {
-        throw new HttpException(400, 'Cannot enable product. Ensure the brand and category are enabled first.');
-      }
-      return await product.update({ isDisabled: !isActive });
-    } catch (error) {
-      throw new HttpException(500, `Error toggling product status for ID ${productId}: ${error.message}`);
-    }
-  }
-
-  // Validate associations (category, brand, inventory, location) for product creation/update
-  private async validateAssociations(productDto: any): Promise<void> {
-    const { categoryId, brandId, inventoryId, locationId } = productDto;
-    if (categoryId && !await CategoryTypes.findByPk(categoryId)) throw new HttpException(400, 'Category not found');
-    if (brandId && !await BrandList.findByPk(brandId)) throw new HttpException(400, 'Brand not found');
-    if (inventoryId && !await InventoryList.findByPk(inventoryId)) throw new HttpException(400, 'Inventory not found');
-    if (locationId && !await Locations.findByPk(locationId)) throw new HttpException(400, 'Location not found');
-  }
-
-  // Check if the associated brand and category are active
-  private async checkBrandAndCategoryActive(product: ProductList): Promise<boolean> {
-    const brand = await BrandList.findByPk(product.brandId);
-    const category = await CategoryTypes.findByPk(product.categoryId);
-    return brand?.isDisabled === false && category?.isDisabled === false;
   }
 }

@@ -14,20 +14,28 @@ export class SellerListController {
   constructor(private readonly sellerListService: SellerListService) {}
 
   // Get all sellers
-  @Get('')
-  @OpenAPI({
-    summary: 'Get all sellers',
-    description: 'Returns a list of all sellers',
-  })
-  async getAllSellers(): Promise<SellerListDto[]> {
-    try {
-      const sellers = await this.sellerListService.getAllSellers();
-      return sellers;
-    } catch (error) {
-      console.error('Error in getAllSellers controller:', error);
-      throw new HttpException(500, `Error retrieving sellers: ${error.message}`);
-    }
+  // sellerlist.controller.ts
+
+@Get('')
+@OpenAPI({
+  summary: 'Get all active sellers',
+  description: 'Returns a list of all active (enabled) sellers',
+})
+async getAllSellers(): Promise<{ sellers: SellerListDto[]; totalCount: number }> {
+  try {
+    // Fetch all sellers (including disabled ones)
+    const sellers = await this.sellerListService.getAllSellers();
+
+    // Filter active sellers (isDisabled === false)
+    const activeSellers = sellers.filter(seller => !seller.isDisabled);
+
+    return { sellers: activeSellers, totalCount: activeSellers.length };
+  } catch (error) {
+    console.error('Error in getAllSellers controller:', error);
+    throw new HttpException(500, `Error retrieving sellers: ${error.message}`);
   }
+}
+
 
   // Get a seller by ID
   @Get('/:id')
@@ -175,5 +183,21 @@ async getSellersByLocationId(
   }
 }
 
+@Put('/:id/toggle-status')
+@OpenAPI({
+  summary: 'Toggle seller status by ID',
+  description: 'Toggles the active status of a seller (enabled/disabled)',
+})
+async toggleSellerStatus(
+  @Param('id') id: number
+): Promise<{ isDisabled: boolean }> {
+  try {
+    const isDisabled = await this.sellerListService.toggleSellerStatus(id);
+    return { isDisabled };
+  } catch (error) {
+    console.error(`Error in toggleSellerStatus controller for seller ID ${id}:`, error);
+    throw new HttpException(500, `Error toggling seller status: ${error.message}`);
+  }
+}
 
 }

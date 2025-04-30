@@ -81,6 +81,10 @@ export class SellerListDto {
   @AutoMap()
   @IsInt()
   public locationId!: number;
+  
+  @AutoMap()
+  @IsBoolean()
+  public isDisabled!: boolean;
 
 }
 
@@ -150,6 +154,11 @@ export class CreateSellerDto {
   @AutoMap()
   @IsInt()
   public locationId!: number;
+
+  @AutoMap()
+  @IsBoolean()
+  public isDisabled!: boolean;
+
   
 }
 
@@ -225,7 +234,9 @@ export class UpdateSellerListDto {
   @Length(1, 50)
   public alternateMobile?: string;
 
- 
+ @AutoMap()
+  @IsBoolean()
+  public isDisabled!: boolean;
 
   @AutoMap()
   @IsOptional()
@@ -308,5 +319,9 @@ export class SellerListResponseDto {
   @AutoMap()
   @IsInt()
   public locationId!: number;
-
+  
+  @AutoMap()
+  @IsBoolean()
+  public isDisabled!: boolean;
+  
 }

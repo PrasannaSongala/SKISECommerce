@@ -1,5 +1,8 @@
+//src/dtos/paymenttransactions.dto.ts
+
 import { AutoMap } from '@automapper/classes';
-import { IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsDate, IsNumber, IsOptional, IsString ,} from 'class-validator';
+import { Type } from 'class-transformer';
 
 // DTO for Payment Transaction
 export class PaymentTransactionDto {
@@ -86,6 +89,13 @@ export class CreatePaymentTransactionDto {
   @AutoMap()
   @IsNumber()
   public orderId!: number;
+
+@AutoMap()
+@IsOptional()
+@Type(() => Date) // This ensures class-transformer properly parses it
+@IsDate()
+public paymentDate?: Date;
+
 }
 
 // DTO for Updating a Payment Transaction

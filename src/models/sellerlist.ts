@@ -84,7 +84,7 @@ SellerList.init(
       allowNull: true,
     },
     isDisabled: {
-      type: DataTypes.TINYINT,
+      type: DataTypes.BOOLEAN,
       defaultValue: 0,
       allowNull: false,
     },

@@ -81,4 +81,21 @@ export class BrandListService {
       throw new HttpException(500, `Error deleting brand: ${error.message}`);
     }
   }
+
+  // Toggle the isDisabled status of a brand
+async toggleBrandStatus(brandId: number): Promise<boolean> {
+  try {
+    const brand = await this.brandRepository.getBrandById(brandId);
+    if (!brand) {
+      throw new HttpException(404, `Brand with ID ${brandId} not found`);
+    }
+
+    const newStatus = !brand.isDisabled;
+    await this.brandRepository.updateBrandById(brandId, { isDisabled: newStatus });
+    return newStatus;
+  } catch (error) {
+    throw new HttpException(500, `Error toggling brand status: ${error.message}`);
+  }
+}
+
 }

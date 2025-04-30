@@ -15,19 +15,26 @@ export class BrandListController {
 
   // Get all brands without pagination
   @Get('')
-  @OpenAPI({
-    summary: 'Get all brands',
-    description: 'Returns a list of all brands',
-  })
-  async getAllBrands(): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
-    try {
-      const { brands, totalCount } = await this.brandListService.findAll();
-      return { brands, totalCount };
-    } catch (error) {
-      console.error('Error in getAllBrands controller:', error);
-      throw new HttpException(500, `Error retrieving brands: ${error.message}`);
-    }
+@OpenAPI({
+  summary: 'Get all brands',
+  description: 'Returns a list of all active brands (where isDisabled = false)',
+})
+async getAllBrands(): Promise<{ brands: BrandListResponseDto[], totalCount: number }> {
+  try {
+    // Fetch all brands from the service
+    const { brands, totalCount } = await this.brandListService.findAll();
+
+    // Filter out brands that are disabled (isDisabled: true)
+    const activeBrands = brands.filter(brand => !brand.isDisabled);
+
+    // Return only active brands
+    return { brands: activeBrands, totalCount: activeBrands.length };
+  } catch (error) {
+    console.error('Error in getAllBrands controller:', error);
+    throw new HttpException(500, `Error retrieving brands: ${error.message}`);
   }
+}
+
 
   // Get brands by locationId
   @Get('/location/:locationId')
@@ -127,4 +134,26 @@ export class BrandListController {
       throw new HttpException(500, `Error deleting brand: ${error.message}`);
     }
   }
+
+  // Toggle brand active status (enable/disable)
+@Put('/:id/toggle-status')
+@OpenAPI({
+  summary: 'Enable or disable a brand',
+  description: 'Toggles the active status of a brand by its ID',
+})
+async toggleBrandStatus(
+  @Param('id') id: number
+): Promise<{ message: string; isDisabled: boolean }> {
+  try {
+    const updatedStatus = await this.brandListService.toggleBrandStatus(id);
+    return { message: 'Brand status updated successfully', isDisabled: updatedStatus };
+  } catch (error) {
+    console.error(`Error in toggleBrandStatus controller for brand ID ${id}:`, error);
+    if (error.status === 404) {
+      throw new HttpException(404, `Brand with ID ${id} not found`);
+    }
+    throw new HttpException(500, `Error toggling brand status: ${error.message}`);
+  }
+}
+
 }
