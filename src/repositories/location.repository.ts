@@ -45,20 +45,20 @@ export class LocationsRepository {
       
       const location = await Location.findByPk(locationId, {
         attributes: ['id', 'name', 'address', 'city', 'state', 'pincode', 'wishMessage', 'carouselImage', 'latitude', 'longitude'],
-        raw: true,
       });
       
       if (!location) throw new HttpException(404, 'Location not found');
       
       location.latitude = location.latitude ? parseFloat(location.latitude.toString()) : null;
       location.longitude = location.longitude ? parseFloat(location.longitude.toString()) : null;
-
+  
       return location;
     } catch (error) {
       console.error(`Error fetching location (ID: ${locationId}):`, error);
       throw new HttpException(500, `Error retrieving location: ${error.message}`);
     }
   }
+  
 
   // Create a new location
   public async createLocation(createLocationDto: CreateLocationDto): Promise<Location> {

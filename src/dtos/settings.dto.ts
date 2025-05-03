@@ -77,9 +77,6 @@ export class CreateSettingsDto {
 
 // DTO for Updating a Setting
 export class UpdateSettingsDto {
-  @AutoMap()
-  @IsInt()
-  public id!: number;
 
   @AutoMap()
   @IsOptional()

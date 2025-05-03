@@ -134,9 +134,6 @@ export class CreateLocationDto {
 
 // DTO for Updating a Location
 export class UpdateLocationDto {
-  @AutoMap()
-  @IsInt()
-  public id!: number;
 
   @AutoMap()
   @IsOptional()
