@@ -47,7 +47,6 @@ createMap(
     forMember((d) => d.state, mapFrom((s: CreateSellerDto) => s.state)),
     forMember((d) => d.alternateMobile, mapFrom((s: CreateSellerDto) => s.alternateMobile)),
     forMember((d) => d.locationId, mapFrom((s: CreateSellerDto) => s.locationId)),
-    forMember((d) => d.isDisabled, mapFrom((s: CreateSellerDto) => s.isDisabled)),
 
   );
   

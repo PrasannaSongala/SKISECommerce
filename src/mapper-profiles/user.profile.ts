@@ -1,5 +1,6 @@
+//src/mapper-profiles/user.profile.ts
 import { UserDto, UpdateUserDto, CreateUserDto, UserListResponseDto } from '@/dtos/user.dto';
-import user  from '@/models/user';
+import user from '@/models/user';
 import { MappingProfile, createMap, forMember, mapFrom } from '@automapper/core';
 
 export const userProfile: MappingProfile = (mapper) => {
@@ -9,14 +10,14 @@ export const userProfile: MappingProfile = (mapper) => {
     user,
     UserDto,
     forMember((d) => d.id, mapFrom((s: user) => s.id)),
-    forMember((d) => d.mobileNumber, mapFrom((s: user) => s.mobileNumber ?? null)),
-    forMember((d) => d.fullName, mapFrom((s: user) => s.fullName ?? null)),
-    forMember((d) => d.roleId, mapFrom((s: user) => s.roleId ?? null)),
-    forMember((d) => d.isMobileConfirmed, mapFrom((s: user) => Boolean(s.isMobileConfirmed ? 1 : 0))),
-    forMember((d) => d.isDeleted, mapFrom((s: user) => Boolean(s.isDeleted ? 1 : 0))),
-    forMember((d) => d.createdBy, mapFrom((s: user) => s.createdBy ?? null)), 
-    forMember((d) => d.updatedBy, mapFrom((s: user) => s.updatedBy ?? null)), 
-    forMember((d) => d.deletedBy, mapFrom((s: user) => s.deletedBy ?? null))  
+    forMember((d) => d.mobileNumber, mapFrom((s: user) => s.mobileNumber ?? undefined)),
+    forMember((d) => d.fullName, mapFrom((s: user) => s.fullName ?? undefined)),
+    forMember((d) => d.roleId, mapFrom((s: user) => s.roleId ?? undefined)),
+    forMember((d) => d.isMobileConfirmed, mapFrom((s: user) => Boolean(s.isMobileConfirmed))),
+    forMember((d) => d.isDeleted, mapFrom((s: user) => Boolean(s.isDeleted))),
+    forMember((d) => d.createdBy, mapFrom((s: user) => s.createdBy ?? undefined)),
+    forMember((d) => d.updatedBy, mapFrom((s: user) => s.updatedBy ?? undefined)),
+    forMember((d) => d.deletedBy, mapFrom((s: user) => s.deletedBy ?? undefined))
   );
 
   // Mapping from CreateUserDto to user
@@ -24,15 +25,14 @@ export const userProfile: MappingProfile = (mapper) => {
     mapper,
     CreateUserDto,
     user,
-    forMember((d) => d.id, mapFrom((s: CreateUserDto) => s.id)),
-    forMember((d) => d.mobileNumber, mapFrom((s: CreateUserDto) => s.mobileNumber ?? null)),
-    forMember((d) => d.fullName, mapFrom((s: CreateUserDto) => s.fullName ?? null)),
-    forMember((d) => d.roleId, mapFrom((s: CreateUserDto) => s.roleId ?? null)),
-    forMember((d) => d.isMobileConfirmed, mapFrom((s: CreateUserDto) => Boolean(s.isMobileConfirmed ? 1 : 0))),
-    forMember((d) => d.isDeleted, mapFrom((s: CreateUserDto) => Boolean(s.isDeleted ? 1 : 0))),
-    forMember((d) => d.createdBy, mapFrom((s: CreateUserDto) => s.createdBy ?? null)), 
-    forMember((d) => d.updatedBy, mapFrom((s: CreateUserDto) => s.updatedBy ?? null)), 
-    forMember((d) => d.deletedBy, mapFrom((s: CreateUserDto) => s.deletedBy ?? null))  
+    forMember((d) => d.mobileNumber, mapFrom((s: CreateUserDto) => s.mobileNumber ?? undefined)),
+    forMember((d) => d.fullName, mapFrom((s: CreateUserDto) => s.fullName ?? undefined)),
+    forMember((d) => d.roleId, mapFrom((s: CreateUserDto) => s.roleId ?? undefined)),
+    forMember((d) => d.isMobileConfirmed, mapFrom((s: CreateUserDto) => Boolean(s.isMobileConfirmed))),
+    forMember((d) => d.isDeleted, mapFrom((s: CreateUserDto) => Boolean(s.isDeleted))),
+    forMember((d) => d.createdBy, mapFrom((s: CreateUserDto) => s.createdBy ?? undefined)),
+    forMember((d) => d.updatedBy, mapFrom((s: CreateUserDto) => s.updatedBy ?? undefined)),
+    forMember((d) => d.deletedBy, mapFrom((s: CreateUserDto) => s.deletedBy ?? undefined))
   );
 
   // Mapping from UpdateUserDto to user
@@ -40,15 +40,15 @@ export const userProfile: MappingProfile = (mapper) => {
     mapper,
     UpdateUserDto,
     user,
-    forMember((d) => d.id, mapFrom((s: UpdateUserDto) => s.id ?? null)),
-    forMember((d) => d.mobileNumber, mapFrom((s: UpdateUserDto) => s.mobileNumber ?? null)),
-    forMember((d) => d.fullName, mapFrom((s: UpdateUserDto) => s.fullName ?? null)),
-    forMember((d) => d.roleId, mapFrom((s: UpdateUserDto) => s.roleId ?? null)),
-    forMember((d) => d.isMobileConfirmed, mapFrom((s: UpdateUserDto) => Boolean(s.isMobileConfirmed ? 1 : 0))),
-    forMember((d) => d.isDeleted, mapFrom((s: UpdateUserDto) => Boolean(s.isDeleted ? 1 : 0))),
-    forMember((d) => d.createdBy, mapFrom((s: UpdateUserDto) => s.createdBy ?? null)), 
-    forMember((d) => d.updatedBy, mapFrom((s: UpdateUserDto) => s.updatedBy ?? null)), 
-    forMember((d) => d.deletedBy, mapFrom((s: UpdateUserDto) => s.deletedBy ?? null))  
+    forMember((d) => d.id, mapFrom((s: UpdateUserDto) => s.id ?? undefined)),
+    forMember((d) => d.mobileNumber, mapFrom((s: UpdateUserDto) => s.mobileNumber ?? undefined)),
+    forMember((d) => d.fullName, mapFrom((s: UpdateUserDto) => s.fullName ?? undefined)),
+    forMember((d) => d.roleId, mapFrom((s: UpdateUserDto) => s.roleId ?? undefined)),
+    forMember((d) => d.isMobileConfirmed, mapFrom((s: UpdateUserDto) => Boolean(s.isMobileConfirmed))),
+    forMember((d) => d.isDeleted, mapFrom((s: UpdateUserDto) => Boolean(s.isDeleted))),
+    forMember((d) => d.createdBy, mapFrom((s: UpdateUserDto) => s.createdBy ?? undefined)),
+    forMember((d) => d.updatedBy, mapFrom((s: UpdateUserDto) => s.updatedBy ?? undefined)),
+    forMember((d) => d.deletedBy, mapFrom((s: UpdateUserDto) => s.deletedBy ?? undefined))
   );
 
   // Mapping from user to UserListResponseDto
@@ -57,10 +57,10 @@ export const userProfile: MappingProfile = (mapper) => {
     user,
     UserListResponseDto,
     forMember((d) => d.id, mapFrom((s: user) => s.id)),
-    forMember((d) => d.mobileNumber, mapFrom((s: user) => s.mobileNumber ?? null)),
-    forMember((d) => d.fullName, mapFrom((s: user) => s.fullName ?? null)),
-    forMember((d) => d.roleId, mapFrom((s: user) => s.roleId ?? null)),
-    forMember((d) => d.isMobileConfirmed, mapFrom((s: user) => Boolean(s.isMobileConfirmed ? 1 : 0))),
-    forMember((d) => d.isDeleted, mapFrom((s: user) => Boolean(s.isDeleted ? 1 : 0))),
+    forMember((d) => d.mobileNumber, mapFrom((s: user) => s.mobileNumber ?? undefined)),
+    forMember((d) => d.fullName, mapFrom((s: user) => s.fullName ?? undefined)),
+    forMember((d) => d.roleId, mapFrom((s: user) => s.roleId ?? undefined)),
+    forMember((d) => d.isMobileConfirmed, mapFrom((s: user) => Boolean(s.isMobileConfirmed))),
+    forMember((d) => d.isDeleted, mapFrom((s: user) => Boolean(s.isDeleted)))
   );
 };

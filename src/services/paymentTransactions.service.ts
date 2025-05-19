@@ -24,12 +24,23 @@ export class PaymentTransactionsService {
     return this.autoMapper.mapper.map(paymentTransaction, PaymentTransactions, PaymentTransactionResponseDto);
   }
 
-  async findAll(orderId?: number): Promise<{ paymentTransactions: PaymentTransactionResponseDto[] }> {
+  async findAll(
+    orderId?: number,
+    startDate?: string,
+    endDate?: string,
+    paymentModeId?: number
+  ): Promise<{ paymentTransactions: PaymentTransactionResponseDto[] }> {
     try {
-      const paymentTransactions = await this.paymentTransactionsRepository.getAllPaymentTransactions(orderId);
+      const paymentTransactions = await this.paymentTransactionsRepository.getAllPaymentTransactions(
+        orderId,
+        startDate,
+        endDate,
+        paymentModeId
+      );
+
       const paymentDtos = paymentTransactions.map(transaction => this.mapPaymentTransaction(transaction));
       return { paymentTransactions: paymentDtos };
-    } catch (error) {
+    } catch (error: any) {
       throw new HttpException(500, `Error retrieving payment transactions: ${error.message}`);
     }
   }
@@ -38,7 +49,7 @@ export class PaymentTransactionsService {
     try {
       const paymentTransaction = await this.paymentTransactionsRepository.getPaymentTransactionById(paymentTransactionId);
       return this.mapPaymentTransaction(paymentTransaction);
-    } catch (error) {
+    } catch (error: any) {
       throw new HttpException(500, `Error retrieving payment transaction: ${error.message}`);
     }
   }
@@ -54,7 +65,7 @@ export class PaymentTransactionsService {
         paymentTransaction: this.mapPaymentTransaction(newTransaction),
         paymentReceived,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new HttpException(500, `Error creating payment transaction: ${error.message}`);
     }
   }
@@ -68,12 +79,12 @@ export class PaymentTransactionsService {
         paymentTransactionId,
         updatePaymentDto
       );
-      const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(updatedTransaction.orderId);
+      const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(updatedTransaction.orderId!);
       return {
         paymentTransaction: this.mapPaymentTransaction(updatedTransaction),
         paymentReceived,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new HttpException(500, `Error updating payment transaction: ${error.message}`);
     }
   }
@@ -85,12 +96,12 @@ export class PaymentTransactionsService {
     try {
       const transaction = await this.paymentTransactionsRepository.getPaymentTransactionById(paymentTransactionId);
       const result = await this.paymentTransactionsRepository.deletePaymentTransactionById(paymentTransactionId);
-      const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(transaction.orderId);
+      const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(transaction.orderId!);
       return {
         ...result,
         paymentReceived,
       };
-    } catch (error) {
+    } catch (error: any) {
       throw new HttpException(500, `Error deleting payment transaction: ${error.message}`);
     }
   }
@@ -99,7 +110,7 @@ export class PaymentTransactionsService {
     try {
       const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(orderId);
       return { paymentReceived };
-    } catch (error) {
+    } catch (error: any) {
       throw new HttpException(500, `Error retrieving payment received for order ${orderId}: ${error.message}`);
     }
   }

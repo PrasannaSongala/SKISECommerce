@@ -1,127 +1,155 @@
 //src/repositories/paymentTransactions.repository.ts
-
+ 
 import { Service } from 'typedi';
 import PaymentTransactions from '@/models/paymentTransactions';
 import { HttpException } from '@/exceptions/HttpException';
-import OrderList from '@/models/OrderList'; 
+import OrderList from '@/models/OrderList';
 
 @Service()
 export class PaymentTransactionsRepository {
-  // Retrieve all payment transactions, 
-  public async getAllPaymentTransactions(orderId?: number): Promise<PaymentTransactions[]> {
+  // Get all transactions, optionally filtered by orderId, date range, and paymentModeId
+  public async getAllPaymentTransactions(
+    orderId?: number,
+    startDate?: string,
+    endDate?: string,
+    paymentModeId?: number
+  ): Promise<PaymentTransactions[]> {
     try {
-      const queryOptions: any = {
-        include: [
-          { model: OrderList, as: 'OrderList' }, 
-        ],
-      };
+      const whereClause: any = { isDeleted: 0 };
 
-      if (orderId) {
-        queryOptions.where = { orderId }; 
+      if (orderId) whereClause.orderId = orderId;
+      if (paymentModeId) whereClause.paymentModeId = paymentModeId;
+      if (startDate && endDate) {
+        whereClause.paymentDate = {
+          $between: [new Date(startDate), new Date(endDate)],
+        };
+      } else if (startDate) {
+        whereClause.paymentDate = {
+          $gte: new Date(startDate),
+        };
+      } else if (endDate) {
+        whereClause.paymentDate = {
+          $lte: new Date(endDate),
+        };
       }
 
-      const paymentTransactions = await PaymentTransactions.findAll(queryOptions);
-      return paymentTransactions;
-    } catch (error) {
-      throw new HttpException(500, `Error retrieving payment transactions: ${error.message}`);
+      return await PaymentTransactions.findAll({
+        where: whereClause,
+        include: [{ model: OrderList, as: 'OrderList' }],
+        order: [['paymentDate', 'DESC']],
+      });
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to fetch payment transactions: ${error.message}`);
     }
   }
 
-  // Get a single payment transaction by ID
+  // Get a payment transaction by ID
   public async getPaymentTransactionById(paymentTransactionId: number): Promise<PaymentTransactions> {
     try {
-      const paymentTransaction = await PaymentTransactions.findByPk(paymentTransactionId, {
-        include: ['OrderList'], 
+      const transaction = await PaymentTransactions.findOne({
+        where: { id: paymentTransactionId, isDeleted: 0 },
+        include: [{ model: OrderList, as: 'OrderList' }],
       });
 
-      if (!paymentTransaction) {
+      if (!transaction) {
         throw new HttpException(404, 'Payment transaction not found');
       }
 
-      return paymentTransaction;
-    } catch (error) {
-      throw new HttpException(500, `Error retrieving payment transaction: ${error.message}`);
+      return transaction;
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to retrieve payment transaction: ${error.message}`);
     }
   }
 
-  // Create a new payment transaction
-  public async createPaymentTransaction(createPaymentDto: any): Promise<PaymentTransactions> {
+  // Create a payment transaction
+  public async createPaymentTransaction(createDto: any): Promise<PaymentTransactions> {
     try {
-      const newPaymentTransaction = await PaymentTransactions.create(createPaymentDto);
-  
-      // Calculate total received after this payment
-      const totalReceived = await this.getPaymentReceivedByOrderId(createPaymentDto.orderId);
-  
-      // Update order's payment status
-      await OrderList.update(
-        { paymentStatus: totalReceived > 0 ? 'paid' : 'pending' }, // Or more sophisticated logic
-        { where: { id: createPaymentDto.orderId } }
-      );
-  
-      return newPaymentTransaction;
-    } catch (error) {
-      throw new HttpException(500, `Error creating payment transaction: ${error.message}`);
+      const transaction = await PaymentTransactions.create(createDto);
+
+      // After creating, update the order's payment status
+      await this.updateOrderPaymentStatus(createDto.orderId);
+      return transaction;
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to create payment transaction: ${error.message}`);
     }
   }
-  
 
   // Update a payment transaction by ID
-public async updatePaymentTransactionById(paymentTransactionId: number, updatePaymentDto: any): Promise<PaymentTransactions> {
-  try {
-    const paymentTransaction = await this.getPaymentTransactionById(paymentTransactionId);
-
-    const updatedPaymentTransaction = await paymentTransaction.update(updatePaymentDto);
-
-    // Recalculate total received after update
-    const totalReceived = await this.getPaymentReceivedByOrderId(paymentTransaction.orderId);
-
-    await OrderList.update(
-      { paymentStatus: totalReceived > 0 ? 'paid' : 'pending' },
-      { where: { id: paymentTransaction.orderId } }
-    );
-
-    return updatedPaymentTransaction;
-  } catch (error: any) {
-    throw new HttpException(500, `Error updating payment transaction: ${error.message}`);
-  }
-}
-
-// Delete a payment transaction by ID
-public async deletePaymentTransactionById(paymentTransactionId: number): Promise<{ message: string }> {
-  try {
-    const paymentTransaction = await this.getPaymentTransactionById(paymentTransactionId);
-
-    await paymentTransaction.destroy();
-
-    // Recalculate total received after deletion
-    const totalReceived = await this.getPaymentReceivedByOrderId(paymentTransaction.orderId);
-
-    await OrderList.update(
-      { paymentStatus: totalReceived > 0 ? 'paid' : 'pending' },
-      { where: { id: paymentTransaction.orderId } }
-    );
-
-    return { message: 'Payment transaction deleted successfully' };
-  } catch (error: any) {
-    throw new HttpException(500, `Error deleting payment transaction: ${error.message}`);
-  }
-}
-
-
-  public async getPaymentReceivedByOrderId(orderId: number): Promise<number> {
+  public async updatePaymentTransactionById(id: number, updateDto: any): Promise<PaymentTransactions> {
     try {
-      const paymentReceived = await PaymentTransactions.sum('amount', {
-        where: {
-          orderId: orderId,
-          isDeleted: 0, // Assuming you don't want deleted transactions
-        },
-      });
-  
-      // If null (no payments), return 0
-      return paymentReceived ?? 0;
-    } catch (error) {
-      throw new HttpException(500, `Error retrieving payment received: ${error.message}`);
+      const transaction = await this.getPaymentTransactionById(id);
+
+      if (transaction.paymentMode?.toLowerCase().includes('online')) {
+        throw new HttpException(403, 'Online transactions cannot be edited');
+      }
+
+      await transaction.update(updateDto);
+      await this.updateOrderPaymentStatus(transaction.orderId!);
+
+      return transaction;
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to update payment transaction: ${error.message}`);
     }
   }
-  
+
+  // Soft delete a payment transaction by ID
+  public async deletePaymentTransactionById(id: number): Promise<{ message: string }> {
+    try {
+      const transaction = await this.getPaymentTransactionById(id);
+
+      if (transaction.paymentMode?.toLowerCase().includes('online')) {
+        throw new HttpException(403, 'Online transactions cannot be deleted');
+      }
+
+      await transaction.update({ isDeleted: 1 });
+      await this.updateOrderPaymentStatus(transaction.orderId!);
+
+      return { message: 'Payment transaction deleted successfully' };
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to delete payment transaction: ${error.message}`);
+    }
+  }
+
+  // Sum credits and debits for a specific order
+  public async getPaymentReceivedByOrderId(orderId: number): Promise<number> {
+    try {
+      const creditSum = await PaymentTransactions.sum('amount', {
+        where: { orderId, transactionCredit: 1, isDeleted: 0 },
+      });
+
+      const debitSum = await PaymentTransactions.sum('amount', {
+        where: { orderId, transactionCredit: 0, isDeleted: 0 },
+      });
+
+      return (creditSum ?? 0) - (debitSum ?? 0);
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to compute payment received: ${error.message}`);
+    }
+  }
+
+  // Update the payment status of an order based on its transactions
+  private async updateOrderPaymentStatus(orderId: number): Promise<void> {
+    try {
+      const order = await OrderList.findByPk(orderId);
+      if (!order) throw new HttpException(404, 'Order not found');
+
+      const totalReceived = await this.getPaymentReceivedByOrderId(orderId);
+
+      let paymentStatus: string;
+
+      // Payment status logic: check the payment received against the advance amount
+      if (totalReceived >= (order.advanceTokenCost ?? 0)) {
+        paymentStatus = 'paid'; // Mark as paid if received amount is equal or greater than the advance
+      } else if (totalReceived > 0) {
+        paymentStatus = 'advance payment pending'; // Partial payment received
+      } else {
+        paymentStatus = 'payment pending'; // No payment received
+      }
+
+      // Update the payment status of the order
+      await order.update({ paymentStatus });
+    } catch (error: any) {
+      throw new HttpException(500, `Failed to update order payment status: ${error.message}`);
+    }
+  }
 }

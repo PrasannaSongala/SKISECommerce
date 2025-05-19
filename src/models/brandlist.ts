@@ -35,10 +35,11 @@ BrandList.init({
     allowNull: true,
   },
   isDisabled: {
-    type: DataTypes.TINYINT,
-    allowNull: true,
-    defaultValue: 0,
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
   },
+  
   createdAt: {
     type: DataTypes.DATE,
     allowNull: false,

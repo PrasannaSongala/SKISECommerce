@@ -27,7 +27,6 @@ export const categoryTypesProfile: MappingProfile = (mapper) => {
     forMember((d) => d.displayRate, mapFrom((s) => s.displayRate)),
     forMember((d) => d.primaryDimension, mapFrom((s) => s.primaryDimension ?? null)),
     forMember((d) => d.imageUrl, mapFrom((s) => s.imageUrl ?? null)),
-    forMember((d) => d.isDisabled, mapFrom((s) => s.isDisabled != null ? Boolean(s.isDisabled) : false)), 
   );
 
   // Mapping from UpdateCategoryTypeDto to categorytypes

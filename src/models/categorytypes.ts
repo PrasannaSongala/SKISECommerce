@@ -43,8 +43,8 @@ CategoryType.init(
       allowNull: true,
     },
     isDisabled: {
-      type: DataTypes.TINYINT,
-      defaultValue: 0,
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
       allowNull: false,
     },
     createdAt: {

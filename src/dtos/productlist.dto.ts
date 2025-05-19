@@ -165,13 +165,6 @@ export class CreateProductDto {
   @IsString()
   public hsnCode!: string;
 
-  @AutoMap()
-  @IsBoolean()
-  public isDeleted!: boolean;
-
-  @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;
 
   @AutoMap()
   @IsOptional()

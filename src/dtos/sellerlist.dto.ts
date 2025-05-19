@@ -155,9 +155,6 @@ export class CreateSellerDto {
   @IsInt()
   public locationId!: number;
 
-  @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;
 
   
 }

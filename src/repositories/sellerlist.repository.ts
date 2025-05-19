@@ -65,35 +65,7 @@ export class SellerListRepository {
     }
   }
 
-  // Disable a seller by ID (set isDisabled to true)
-  public async disableSellerById(sellerId: number): Promise<SellerList> {
-    try {
-      const seller = await this.getSellerById(sellerId);
-      if (!seller) {
-        throw new HttpException(404, 'Seller not found');
-      }
-      seller.isDisabled = true;
-      await seller.save();
-      return seller;
-    } catch (error) {
-      throw new HttpException(500, `Error disabling seller: ${error.message}`);
-    }
-  }
-
-  // Enable a seller by ID (set isDisabled to false)
-  public async enableSellerById(sellerId: number): Promise<SellerList> {
-    try {
-      const seller = await this.getSellerById(sellerId);
-      if (!seller) {
-        throw new HttpException(404, 'Seller not found');
-      }
-      seller.isDisabled = false;
-      await seller.save();
-      return seller;
-    } catch (error) {
-      throw new HttpException(500, `Error enabling seller: ${error.message}`);
-    }
-  }
+ 
 
   public async getSellersByLocationId(locationId: number): Promise<SellerList[]> {
   try {

@@ -85,7 +85,7 @@ SellerList.init(
     },
     isDisabled: {
       type: DataTypes.BOOLEAN,
-      defaultValue: 0,
+      defaultValue: false,
       allowNull: false,
     },
     createdAt: {

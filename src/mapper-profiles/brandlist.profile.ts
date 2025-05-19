@@ -34,8 +34,6 @@ export const brandlistProfile: MappingProfile = (mapper) => {
     forMember((d) => d.link, mapFrom((s: CreateBrandDto) => s.link ?? null)),
     forMember((d) => d.type, mapFrom((s: CreateBrandDto) => s.type ?? null)),
     forMember((d) => d.locationId, mapFrom((s: CreateBrandDto) => s.locationId ?? null)),
-    // Convert boolean to number (1 | 0)
-    forMember((d) => d.isDisabled, mapFrom((s: CreateBrandDto) => Boolean(s.isDisabled ? 1 : 0)))
   );
 
   // Mapping from UpdateBrandDto to brandlist

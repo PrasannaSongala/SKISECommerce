@@ -1,28 +1,27 @@
-//src/services/homepage.service.ts
+// src/services/homepage.service.ts
 
 import { Service } from 'typedi';
 import { TestimonialsRepository } from '@/repositories/testimonials.repository';
 import { CustomersRepository } from '@/repositories/customers.repository';
-import { ProductListRepository } from '@/repositories/productlist.repository';
-import { CategoryTypeRepository } from '@/repositories/categorytypes.repository';  // Import CategoryTypeRepository
+import { HomepageAssetRepository } from '@/repositories/homepageasset.repository';
 import { HomepageDTO } from '@/dtos/homepage.dto';
-import { HttpException } from '../exceptions/HttpException';
+import { CreateHomepageAssetDto, UpdateHomepageAssetDto } from '@/dtos/homepage-asset.dto';
+import { HttpException } from '@/exceptions/HttpException';
+import HomepageAsset from '@/models/homepage_assets';
 
 @Service()
 export class HomepageService {
   constructor(
     private readonly testimonialsRepository: TestimonialsRepository,
     private readonly customersRepository: CustomersRepository,
-    private readonly productListRepository: ProductListRepository,
-    private readonly categoryTypeRepository: CategoryTypeRepository,  // Inject CategoryTypeRepository
+    private readonly homepageAssetRepository: HomepageAssetRepository,
   ) {}
 
+  // Fetch homepage main data (testimonials + customers + logo + locations)
   async getHomepageData(): Promise<HomepageDTO> {
     try {
       const testimonials = await this.testimonialsRepository.getAllTestimonials();
       const customers = await this.customersRepository.getAllCustomers();
-      const productsResponse = await this.productListRepository.getAllProducts();
-
 
       const homepageData: HomepageDTO = {
         id: '1',
@@ -42,7 +41,57 @@ export class HomepageService {
     }
   }
 
-  private mapTestimonials(testimonials: { image_logo?: string; content?: string; name?: string; designation?: string }[]): HomepageDTO['locations'][0]['testimonials'] {
+  // ======= Homepage Asset Methods =======
+
+  async getAssetsBySection(section: string): Promise<HomepageAsset[]> {
+    try {
+      return await this.homepageAssetRepository.getAssetsBySection(section);
+    } catch (error: any) {
+      if (error instanceof HttpException) throw error;
+      throw new HttpException(500, `Error retrieving assets for section ${section}: ${error.message}`);
+    }
+  }
+
+  async getAllAssets(): Promise<HomepageAsset[]> {
+    try {
+      return await this.homepageAssetRepository.getAllAssets();
+    } catch (error: any) {
+      if (error instanceof HttpException) throw error;
+      throw new HttpException(500, `Error retrieving all assets: ${error.message}`);
+    }
+  }
+
+  async createAsset(createDto: CreateHomepageAssetDto): Promise<HomepageAsset> {
+    try {
+      return await this.homepageAssetRepository.createAsset(createDto);
+    } catch (error: any) {
+      throw new HttpException(500, `Error creating asset: ${error.message}`);
+    }
+  }
+
+  async updateAsset(id: number, updateDto: UpdateHomepageAssetDto): Promise<HomepageAsset> {
+    try {
+      return await this.homepageAssetRepository.updateAsset(id, updateDto);
+    } catch (error: any) {
+      if (error instanceof HttpException) throw error;
+      throw new HttpException(500, `Error updating asset with ID ${id}: ${error.message}`);
+    }
+  }
+
+  async deleteAsset(id: number): Promise<{ message: string }> {
+    try {
+      return await this.homepageAssetRepository.deleteAsset(id);
+    } catch (error: any) {
+      if (error instanceof HttpException) throw error;
+      throw new HttpException(500, `Error deleting asset with ID ${id}: ${error.message}`);
+    }
+  }
+
+  // ======= Private mapping helpers =======
+
+  private mapTestimonials(
+    testimonials: { image_logo?: string; content?: string; name?: string; designation?: string }[],
+  ): HomepageDTO['locations'][0]['testimonials'] {
     return testimonials.map(t => ({
       image_logo: t.image_logo ?? '',
       content: t.content ?? '',
@@ -57,26 +106,4 @@ export class HomepageService {
       name: c.name ?? 'Unknown',
     }));
   }
-
-  private async mapProducts(products: { id: number; name: string; imageLink: string; categoryId: number; primaryRate: number }[]): Promise<HomepageDTO['locations'][0]['productlist']> {
-    const mappedProductList: HomepageDTO['locations'][0]['productlist'] = {};
-  
-    for (const product of products) {
-      const categoryId = product.categoryId.toString();  // Using categoryId directly as the key
-      if (!mappedProductList[categoryId]) {
-        mappedProductList[categoryId] = [];
-      }
-  
-      mappedProductList[categoryId].push({
-        id: product.id,
-        images: product.imageLink ? [product.imageLink] : [],
-        name: product.name ?? 'Unnamed Product',
-        primaryRate: product.primaryRate ?? 0,
-      });
-    }
-  
-    return mappedProductList;
-  }
-  
-  }
-
+}

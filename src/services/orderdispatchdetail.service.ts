@@ -5,7 +5,7 @@ import { HttpException } from '../exceptions/HttpException';
 import { AutoMapperManager } from '@/mapper-profiles/mapper';
 import { OrderDispatchDetailRepository } from '../repositories/orderdispatchdetail.repository';
 import OrderDispatchDetail from '../models/orderdispatchdetail';
-import { CreateOrderDispatchDetailDto, UpdateOrderDispatchDetailDto, OrderDispatchDetailResponseDto } from '@/dtos/orderdispatchdetail.dto';
+import { CreateOrderDispatchDetailDto, UpdateOrderDispatchDetailDto, OrderDispatchDetailResponseDto, UpdateAdditionalCostsDto } from '@/dtos/orderdispatchdetail.dto';
 
 @Service()
 export class OrderDispatchDetailService {
@@ -54,6 +54,26 @@ export class OrderDispatchDetailService {
       return this.autoMapper.mapper.map(updatedOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
     } catch (error) {
       throw new HttpException(500, `Error updating order dispatch detail: ${error.message}`);
+    }
+  }
+
+  // Update additional costs (e.g., transportation, loading, unloading, tax)
+  public async updateAdditionalCosts(orderDispatchId: number, updateAdditionalCostsDto: UpdateAdditionalCostsDto): Promise<OrderDispatchDetailResponseDto> {
+    try {
+      const updatedOrderDispatchDetail = await this.orderDispatchDetailRepository.updateAdditionalCosts(orderDispatchId, updateAdditionalCostsDto);
+      return this.autoMapper.mapper.map(updatedOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+    } catch (error) {
+      throw new HttpException(500, `Error updating additional costs: ${error.message}`);
+    }
+  }
+
+  // Mark an order dispatch detail as delivered
+  public async markAsDelivered(orderDispatchId: number): Promise<OrderDispatchDetailResponseDto> {
+    try {
+      const updatedOrderDispatchDetail = await this.orderDispatchDetailRepository.markAsDelivered(orderDispatchId);
+      return this.autoMapper.mapper.map(updatedOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+    } catch (error) {
+      throw new HttpException(500, `Error marking order dispatch detail as delivered: ${error.message}`);
     }
   }
 

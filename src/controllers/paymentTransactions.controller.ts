@@ -28,12 +28,15 @@ export class PaymentTransactionsController {
   constructor(private readonly paymentTransactionsService: PaymentTransactionsService) {}
 
   @Get('')
-  @OpenAPI({ summary: 'Get all payment transactions' })
+  @OpenAPI({ summary: 'Get all payment transactions with optional filters' })
   async getAllPaymentTransactions(
-    @QueryParam('orderId', { required: false }) orderId?: number
+    @QueryParam('orderId', { required: false }) orderId?: number,
+    @QueryParam('startDate', { required: false }) startDate?: string,
+    @QueryParam('endDate', { required: false }) endDate?: string,
+    @QueryParam('paymentModeId', { required: false }) paymentModeId?: number
   ): Promise<{ paymentTransactions: PaymentTransactionResponseDto[] }> {
     try {
-      return await this.paymentTransactionsService.findAll(orderId);
+      return await this.paymentTransactionsService.findAll(orderId, startDate, endDate, paymentModeId);
     } catch (error) {
       throw new HttpException(500, `Error retrieving payment transactions: ${error.message}`);
     }

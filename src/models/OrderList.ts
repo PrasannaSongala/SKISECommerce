@@ -59,6 +59,11 @@ class OrderList extends Model {
   purchaseOrderNumber!: string | null;
   purchaseOrderDate!: Date | null;
   locationId?: number | null;
+  paymentStatus!: string | null;
+  orderId!: string | null;
+  // Add optional fields for calculated values
+  totalSales?: number;
+  pendingAmount?: number;
 }
 
 
@@ -73,20 +78,27 @@ OrderList.init(
       type: DataTypes.INTEGER,
       allowNull: true,
     },
-    orderStatus: {
-      type: DataTypes.ENUM(
-        'New',
-        'Pending',
-        'Shipped',
-        'Delivered',
-        'Cancelled',
-        'Approved',
-        'PostDelivered',
-        'Closed'
-      ),
-      allowNull: false,
-      defaultValue: 'New',
-    },
+   orderStatus: {
+  type: DataTypes.ENUM(
+    'New',
+    'Pending',
+    'Shipped',
+    'Delivered',
+    'Cancelled',
+    'Approved',
+    'PostDelivered',
+    'Closed',
+    'Ready to Send Quotation',
+    'Advance Payment Pending',
+    'Pending Approval',
+    'Approved - Dispatch Details Pending',
+    'Out for Delivery',
+    'Payment Pending'
+  ),
+  allowNull: false,
+  defaultValue: 'New',
+},
+
     
     
     productCost: {
@@ -297,6 +309,16 @@ OrderList.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    paymentStatus: {
+    type: DataTypes.ENUM('Pending', 'Paid', 'Partial', 'Overdue'),
+    allowNull: true,
+    },
+   orderId: {
+   type: DataTypes.STRING(255),
+   allowNull: true,
+   unique: true,
+   },
+
     locationId: {
       type: DataTypes.INTEGER,
       allowNull: true,

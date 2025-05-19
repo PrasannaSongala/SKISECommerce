@@ -51,8 +51,6 @@ export const productProfile: MappingProfile = (mapper) => {
     forMember((d) => d.sgstPercent, mapFrom((s: CreateProductDto) => s.sgstPercent)),
     forMember((d) => d.conversionRatio, mapFrom((s: CreateProductDto) => s.conversionRatio ?? 1)),
     forMember((d) => d.hsnCode, mapFrom((s: CreateProductDto) => s.hsnCode)),
-    forMember((d) => d.isDeleted, mapFrom((s: CreateProductDto) => s.isDeleted ?? 0)),
-    forMember((d) => d.isDisabled, mapFrom((s: CreateProductDto) => s.isDisabled ?? 0)),
     forMember((d) => d.categoryId, mapFrom((s: CreateProductDto) => s.categoryId ?? null)),
     forMember((d) => d.brandId, mapFrom((s: CreateProductDto) => s.brandId ?? null)),
     forMember((d) => d.inventoryId, mapFrom((s: CreateProductDto) => s.inventoryId ?? null)),

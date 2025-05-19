@@ -575,3 +575,52 @@ export class OrderDispatchDetailResponseDto {
   @IsNumber()
   public tcsCost?: number;
 }
+
+// DTO for Updating Additional Costs for an Order Dispatch Detail
+export class UpdateAdditionalCostsDto {
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public transportationCost?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public loadingCost?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public unloadingCost?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public cgst?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public sgst?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public igst?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public totalCost?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public interestCost?: number;
+
+  @AutoMap()
+  @IsOptional()
+  @IsNumber()
+  public tcsCost?: number;
+}
+

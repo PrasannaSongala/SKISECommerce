@@ -69,27 +69,7 @@ export class SellerListService {
     }
   }
 
-  // Disable a seller by ID
-  async disableSellerById(sellerId: number): Promise<SellerListDto> {
-    try {
-      const disabledSeller = await this.sellerListRepository.disableSellerById(sellerId);
-      return this.mapperManager.mapper.map(disabledSeller, SellerList, SellerListDto);
-    } catch (error) {
-      console.error(`Error in SellerListService while disabling seller by ID ${sellerId}:`, error);
-      throw new HttpException(400, `Failed to disable seller: ${error.message}`);
-    }
-  }
-
-  // Enable a seller by ID
-  async enableSellerById(sellerId: number): Promise<SellerListDto> {
-    try {
-      const enabledSeller = await this.sellerListRepository.enableSellerById(sellerId);
-      return this.mapperManager.mapper.map(enabledSeller, SellerList, SellerListDto);
-    } catch (error) {
-      console.error(`Error in SellerListService while enabling seller by ID ${sellerId}:`, error);
-      throw new HttpException(400, `Failed to enable seller: ${error.message}`);
-    }
-  }
+ 
 
     // ✅ Get sellers by location ID
     async getSellersByLocationId(locationId: number): Promise<SellerListDto[]> {
@@ -102,20 +82,21 @@ export class SellerListService {
       }
     }
 
-    // Toggle the isDisabled status of a seller
-async toggleSellerStatus(sellerId: number): Promise<boolean> {
+   // Update only the isDisabled status of a seller
+async updateStatusById(sellerId: number, isDisabled: boolean): Promise<SellerListDto> {
   try {
     const seller = await this.sellerListRepository.getSellerById(sellerId);
     if (!seller) {
       throw new HttpException(404, `Seller with ID ${sellerId} not found`);
     }
 
-    const newStatus = !seller.isDisabled;
-    await this.sellerListRepository.updateSellerById(sellerId, { isDisabled: newStatus });
-    return newStatus;
+    const updatedSeller = await this.sellerListRepository.updateSellerById(sellerId, { isDisabled });
+    return this.mapperManager.mapper.map(updatedSeller, SellerList, SellerListDto);
   } catch (error) {
-    throw new HttpException(500, `Error toggling seller status: ${error.message}`);
+    console.error(`Error updating status of seller ID ${sellerId}:`, error);
+    throw new HttpException(500, `Failed to update seller status: ${error.message}`);
   }
 }
+
 
 }

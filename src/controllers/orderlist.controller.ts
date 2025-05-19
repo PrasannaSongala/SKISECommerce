@@ -168,5 +168,65 @@ export class OrderListController {
       throw new HttpException(500, `Error retrieving orders: ${error.message}`);
     }
   }
-  
+
+   // Optional: Add an endpoint for dashboard summary if you want to expose that too:
+ @Get('/dashboard-summary/:locationId')
+@OpenAPI({
+  summary: 'Get dashboard order summary by location ID with optional date filter',
+  description: 'Returns counts of orders by various statuses, optionally filtered by date range',
+})
+async getDashboardOrderSummary(
+  @Param('locationId') locationId: string,
+  @QueryParam('startDate') startDate?: string,
+  @QueryParam('endDate') endDate?: string,
+): Promise<Record<string, number>> {
+  // Validate locationId is a valid number
+  const locId = Number(locationId);
+  if (isNaN(locId)) {
+    throw new HttpException(400, 'Invalid locationId, must be a number');
+  }
+
+  // Simple YYYY-MM-DD date format validation
+  const isValidDate = (dateStr: string) => /^\d{4}-\d{2}-\d{2}$/.test(dateStr);
+
+  if (startDate && !isValidDate(startDate)) {
+    throw new HttpException(400, 'Invalid startDate format, expected YYYY-MM-DD');
+  }
+  if (endDate && !isValidDate(endDate)) {
+    throw new HttpException(400, 'Invalid endDate format, expected YYYY-MM-DD');
+  }
+
+  // Delegate to service method
+  return this.orderListService.getDashboardOrderSummary(locId, startDate, endDate);
+}
+
+// Sales summary endpoint
+  @Get('/sales-summary/:locationId')
+  @OpenAPI({
+    summary: 'Get sales summary by location ID with optional date filter',
+    description: 'Returns sales summary like total sales, pending amounts, purchases, etc.',
+  })
+  async getSalesSummary(
+    @Param('locationId') locationId: string,
+    @QueryParam('startDate') startDate?: string,
+    @QueryParam('endDate') endDate?: string,
+  ): Promise<{
+    totalSales: number;
+    pendingAmount: number;
+  }> {
+    const locId = Number(locationId);
+    if (isNaN(locId)) {
+      throw new HttpException(400, 'Invalid locationId, must be a number');
+    }
+
+    const isValidDate = (dateStr: string) => /^\d{4}-\d{2}-\d{2}$/.test(dateStr);
+    if (startDate && !isValidDate(startDate)) {
+      throw new HttpException(400, 'Invalid startDate format, expected YYYY-MM-DD');
+    }
+    if (endDate && !isValidDate(endDate)) {
+      throw new HttpException(400, 'Invalid endDate format, expected YYYY-MM-DD');
+    }
+
+    return this.orderListService.getSalesSummary(locId, startDate, endDate);
+  }
 }

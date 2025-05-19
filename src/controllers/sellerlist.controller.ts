@@ -131,39 +131,7 @@ async getAllSellers(): Promise<{ sellers: SellerListDto[]; totalCount: number }>
     }
   }
 
-  // Disable a seller by ID
-  @Put('/:id/disable')
-  @OpenAPI({
-    summary: 'Disable seller by ID',
-    description: 'Disables a specific seller by its ID',
-  })
-  async disableSeller(
-    @Param('id') id: number
-  ): Promise<SellerListDto> {
-    try {
-      return await this.sellerListService.disableSellerById(id);
-    } catch (error) {
-      console.error(`Error in disableSeller controller for seller ID ${id}:`, error);
-      throw new HttpException(500, `Error disabling seller: ${error.message}`);
-    }
-  }
-
-  // Enable a seller by ID
-  @Put('/:id/enable')
-  @OpenAPI({
-    summary: 'Enable seller by ID',
-    description: 'Enables a specific seller by its ID',
-  })
-  async enableSeller(
-    @Param('id') id: number
-  ): Promise<SellerListDto> {
-    try {
-      return await this.sellerListService.enableSellerById(id);
-    } catch (error) {
-      console.error(`Error in enableSeller controller for seller ID ${id}:`, error);
-      throw new HttpException(500, `Error enabling seller: ${error.message}`);
-    }
-  }
+ 
 
   @Get('/location/:locationId')
 @OpenAPI({
@@ -185,19 +153,28 @@ async getSellersByLocationId(
 
 @Put('/:id/toggle-status')
 @OpenAPI({
-  summary: 'Toggle seller status by ID',
-  description: 'Toggles the active status of a seller (enabled/disabled)',
+  summary: 'Enable or Disable a seller',
+  description: 'Sets isDisabled to true or false for the given seller by ID',
 })
 async toggleSellerStatus(
-  @Param('id') id: number
-): Promise<{ isDisabled: boolean }> {
+  @Param('id') id: number,
+  @Body() body: { isDisabled: boolean }
+): Promise<{ message: string; sellerId: number }> {
   try {
-    const isDisabled = await this.sellerListService.toggleSellerStatus(id);
-    return { isDisabled };
+    await this.sellerListService.updateStatusById(id, body.isDisabled);
+    return {
+      message: `Seller ${body.isDisabled ? 'disabled' : 'enabled'} successfully`,
+      sellerId: id,
+    };
   } catch (error) {
     console.error(`Error in toggleSellerStatus controller for seller ID ${id}:`, error);
-    throw new HttpException(500, `Error toggling seller status: ${error.message}`);
+    if (error.status === 404) {
+      throw new HttpException(404, `Seller with ID ${id} not found`);
+    }
+    throw new HttpException(500, `Error updating seller status: ${error.message}`);
   }
 }
+
+
 
 }

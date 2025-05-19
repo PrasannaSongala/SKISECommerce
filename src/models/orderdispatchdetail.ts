@@ -176,16 +176,21 @@ OrderDispatchDetail.init(
 );
 
 // Association
+// In OrderDispatchDetail model file:
+
 OrderDispatchDetail.belongsTo(OrderList, {
   foreignKey: 'orderId',
+  as: 'order',  
   onDelete: 'CASCADE',
   onUpdate: 'CASCADE',
 });
 
 OrderList.hasMany(OrderDispatchDetail, {
   foreignKey: 'orderId',
+  as: 'dispatchDetails',  
   onDelete: 'CASCADE',
   onUpdate: 'CASCADE',
 });
+
 
 export default OrderDispatchDetail;

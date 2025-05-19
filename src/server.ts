@@ -47,7 +47,8 @@ const controllers = [BrandListController,UserController,UserRegistrationControll
                     CartController,OrderDeliveryDetailController,OrderDispatchItemController,
                     OrderItemController,OrderRequestForCancellationListController,
                     PaymentTransactionsController,RazorpayOrderController,HomepageController,UserDetailController,
-                    UserAddressController,UserSessionController,UserLoginController,notificationController];
+                    UserAddressController,UserSessionController,UserLoginController,notificationController,
+                   ];
 
                     
 const app = new App(controllers);

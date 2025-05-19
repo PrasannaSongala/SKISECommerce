@@ -54,9 +54,6 @@ export class CreateBrandDto {
   @IsString()
   public type?: string;
 
-  @AutoMap()
-  @IsBoolean()
-  public isDisabled!: boolean;
 
   @AutoMap()
   @IsOptional()

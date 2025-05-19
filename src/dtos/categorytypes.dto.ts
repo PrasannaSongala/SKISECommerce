@@ -59,10 +59,6 @@ export class CreateCategoryTypeDto {
   @IsString()
   public imageUrl?: string;
 
-  @AutoMap()
-  @IsOptional()
-  @IsBoolean()
-  public isDisabled?: boolean;
 }
 
 // Update DTO

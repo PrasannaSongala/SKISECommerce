@@ -1,3 +1,5 @@
+//src/services/orderitem.service.ts
+
 import { Service } from 'typedi';
 import { OrderItemRepository } from '@/repositories/orderitem.repository';
 import { HttpException } from '@/exceptions/HttpException';
@@ -69,16 +71,19 @@ export class OrderItemService {
   }
 
   // Update order item by ID
-  async update(orderItemId: number, updateOrderItemDto: UpdateOrderItemDto): Promise<OrderItemDto> {
-    try {
-      const orderItemData = this.mapperManager.mapper.map(updateOrderItemDto, UpdateOrderItemDto, OrderItem);
-      const updatedOrderItem = await this.orderItemRepository.updateOrderItemById(orderItemId, orderItemData);
-      return this.mapperManager.mapper.map(updatedOrderItem, OrderItem, OrderItemDto);
-    } catch (error) {
-      console.error('Error in OrderItemService while updating order item:', error);
-      throw new HttpException(500, 'Failed to update order item');
-    }
+  // Update order item by ID
+async update(orderItemId: number, updateOrderItemDto: UpdateOrderItemDto): Promise<OrderItemDto> {
+  try {
+    // Directly pass the update DTO to the repository
+    const updatedOrderItem = await this.orderItemRepository.updateOrderItemById(orderItemId, updateOrderItemDto);
+    // Map the updated entity back to DTO for returning
+    return this.mapperManager.mapper.map(updatedOrderItem, OrderItem, OrderItemDto);
+  } catch (error) {
+    console.error('Error in OrderItemService while updating order item:', error);
+    throw new HttpException(500, 'Failed to update order item');
   }
+}
+
 
   // Delete order item by ID
   async delete(orderItemId: number): Promise<{ message: string }> {
@@ -87,6 +92,18 @@ export class OrderItemService {
     } catch (error) {
       console.error('Error in OrderItemService while deleting order item:', error);
       throw new HttpException(500, 'Failed to delete order item');
+    }
+  }
+
+   // Calculate total cost by order ID
+   // Calculate total cost by order ID
+  async calculateTotalCost(orderId: number): Promise<number> {
+    try {
+      const totalCost = await this.orderItemRepository.calculateTotalCostByOrderId(orderId);
+      return totalCost ?? 0;
+    } catch (error) {
+      console.error(`Error calculating total cost for order ID ${orderId}:`, error);
+      throw new HttpException(500, 'Failed to calculate total cost');
     }
   }
 }
