@@ -88,12 +88,12 @@ OrderList.init(
     'Approved',
     'PostDelivered',
     'Closed',
-    'Ready to Send Quotation',
-    'Advance Payment Pending',
-    'Pending Approval',
-    'Approved - Dispatch Details Pending',
-    'Out for Delivery',
-    'Payment Pending'
+    'ReadytoSendQuotation',
+    'AdvancePaymentPending',
+    'PendingApproval',
+    'Approved - DispatchDetailsPending',
+    'OutforDelivery',
+    'PaymentPending'
   ),
   allowNull: false,
   defaultValue: 'New',

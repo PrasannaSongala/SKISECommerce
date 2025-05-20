@@ -12,11 +12,12 @@ import OrderDispatchDetail from '@/models/orderdispatchdetail';
 export class OrderRepository {
 
   private readonly validOrderStatuses = [
-    'New', 'Pending', 'Shipped', 'Delivered', 'Cancelled', 'Approved',
-    'PostDelivered', 'Closed', 'Ready to Send Quotation', 'Advance Payment Pending',
-    'Pending Approval', 'Approved - Dispatch Details Pending', 'Out for Delivery', 'Payment Pending',
-    'Request for Cancellation', 'Waiting to be Closed'
-  ];
+  'New', 'Pending', 'Shipped', 'Delivered', 'Cancelled', 'Approved',
+  'PostDelivered', 'Closed', 'ReadytoSendQuotation', 'AdvancePaymentPending',
+  'PendingApproval', 'DispatchDetailsPending', 'OutforDelivery', 'PaymentPending',
+  'RequestforCancellation', 'WaitingtobeClosed'
+];
+
 
   private readonly validPaymentStatuses = ['paid', 'pending', 'failed'];
 
@@ -78,18 +79,22 @@ export class OrderRepository {
    * Get orders by locationId and orderStatus.
    */
   public async getOrdersByLocationIdAndStatus(locationId: number, orderStatus: string): Promise<OrderList[]> {
-    try {
-      if (!this.validOrderStatuses.includes(orderStatus)) {
-        throw new HttpException(400, `Invalid order status: ${orderStatus}`);
-      }
-      return await OrderList.findAll({
-        where: { locationId, orderStatus },
-        order: [['id', 'ASC']],
-      });
-    } catch (error: any) {
-      throw new HttpException(500, `Error retrieving orders by locationId and orderStatus: ${error.message}`);
+  try {
+    // Validate input orderStatus
+    if (!this.validOrderStatuses.includes(orderStatus)) {
+      throw new HttpException(400, `Invalid order status: ${orderStatus}`);
     }
+
+    return await OrderList.findAll({
+      where: { locationId, orderStatus },
+      order: [['id', 'ASC']],
+    });
+  } catch (error: any) {
+    throw new HttpException(500, `Error retrieving orders by locationId and orderStatus: ${error.message}`);
   }
+}
+
+
 
   /**
    * Get an order by its ID.

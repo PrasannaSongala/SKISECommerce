@@ -20,32 +20,35 @@ export class OrderListService {
   ) {}
 
   async findAllByLocation(
-    locationId: number,
-    filters: any = {}
-  ): Promise<OrderlistResponseDto[]> {
-    try {
-      const validOrderStatuses = [
-        'New', 'Pending', 'Shipped', 'Delivered', 'Cancelled',
-        'Approved', 'PostDelivered', 'Closed'
-      ];
-      const validPaymentStatuses = ['paid', 'pending', 'failed'];
+  locationId: number,
+  filters: any = {}
+): Promise<OrderlistResponseDto[]> {
+  try {
+    const validOrderStatuses = [
+  'New', 'Pending', 'Shipped', 'Delivered', 'Cancelled', 'Approved',
+  'PostDelivered', 'Closed', 'ReadytoSendQuotation', 'AdvancePaymentPending',
+  'PendingApproval', 'DispatchDetailsPending', 'OutforDelivery', 'PaymentPending',
+  'RequestforCancellation', 'WaitingtobeClosed'
+];
+    const validPaymentStatuses = ['paid', 'pending', 'failed'];
 
-      if (filters.orderStatus && !validOrderStatuses.includes(filters.orderStatus)) {
-        throw new HttpException(400, 'Invalid order status');
-      }
-      if (filters.paymentStatus && !validPaymentStatuses.includes(filters.paymentStatus)) {
-        throw new HttpException(400, 'Invalid payment status');
-      }
-
-      const orders = await this.orderRepository.getAllOrdersByLocationId(locationId, filters);
-
-      return orders.map(order =>
-        this.autoMapper.mapper.map(order, OrderList, OrderlistResponseDto)
-      );
-    } catch (error) {
-      throw new HttpException(500, `Error retrieving orders: ${error.message}`);
+    if (filters.orderStatus && !validOrderStatuses.includes(filters.orderStatus)) {
+      throw new HttpException(400, 'Invalid order status');
     }
+    if (filters.paymentStatus && !validPaymentStatuses.includes(filters.paymentStatus)) {
+      throw new HttpException(400, 'Invalid payment status');
+    }
+
+    const orders = await this.orderRepository.getAllOrdersByLocationId(locationId, filters);
+
+    return orders.map(order =>
+      this.autoMapper.mapper.map(order, OrderList, OrderlistResponseDto)
+    );
+  } catch (error) {
+    throw new HttpException(500, `Error retrieving orders: ${error.message}`);
   }
+}
+
 
   async getOrderById(orderId: number): Promise<OrderlistResponseDto> {
     try {
@@ -112,31 +115,34 @@ export class OrderListService {
   }
 
   async getOrdersByLocationIdAndStatus(
-    locationId: number,
-    orderStatus: string
-  ): Promise<OrderlistResponseDto[]> {
-    try {
-      const validOrderStatuses = [
-        'New', 'Pending', 'Shipped', 'Delivered', 'Cancelled',
-        'Approved', 'PostDelivered', 'Closed'
-      ];
+  locationId: number,
+  orderStatus: string
+): Promise<OrderlistResponseDto[]> {
+  try {
+    const validOrderStatuses = [
+  'New', 'Pending', 'Shipped', 'Delivered', 'Cancelled', 'Approved',
+  'PostDelivered', 'Closed', 'ReadytoSendQuotation', 'AdvancePaymentPending',
+  'PendingApproval', 'DispatchDetailsPending', 'OutforDelivery', 'PaymentPending',
+  'RequestforCancellation', 'WaitingtobeClosed'
+];
 
-      if (!validOrderStatuses.includes(orderStatus)) {
-        throw new HttpException(400, 'Invalid order status');
-      }
-
-      const orders = await this.orderRepository.getOrdersByLocationIdAndStatus(locationId, orderStatus);
-
-      return orders.map(order =>
-        this.autoMapper.mapper.map(order, OrderList, OrderlistResponseDto)
-      );
-    } catch (error) {
-      throw new HttpException(
-        500,
-        `Error retrieving orders by locationId and orderStatus: ${error.message}`
-      );
+    if (!validOrderStatuses.includes(orderStatus)) {
+      throw new HttpException(400, 'Invalid order status');
     }
+
+    const orders = await this.orderRepository.getOrdersByLocationIdAndStatus(locationId, orderStatus);
+
+    return orders.map(order =>
+      this.autoMapper.mapper.map(order, OrderList, OrderlistResponseDto)
+    );
+  } catch (error) {
+    throw new HttpException(
+      500,
+      `Error retrieving orders by locationId and orderStatus: ${error.message}`
+    );
   }
+}
+
 
   /**
  * Returns an object with counts of orders for each dashboard status,
