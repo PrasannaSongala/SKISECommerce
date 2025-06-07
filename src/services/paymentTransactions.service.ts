@@ -70,24 +70,32 @@ export class PaymentTransactionsService {
     }
   }
 
-  async updatePaymentTransactionById(paymentTransactionId: number, updatePaymentDto: UpdatePaymentTransactionDto): Promise<{
-    paymentTransaction: PaymentTransactionResponseDto;
-    paymentReceived: number;
-  }> {
-    try {
-      const updatedTransaction = await this.paymentTransactionsRepository.updatePaymentTransactionById(
-        paymentTransactionId,
-        updatePaymentDto
-      );
-      const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(updatedTransaction.orderId!);
-      return {
-        paymentTransaction: this.mapPaymentTransaction(updatedTransaction),
-        paymentReceived,
-      };
-    } catch (error: any) {
-      throw new HttpException(500, `Error updating payment transaction: ${error.message}`);
-    }
+  async updatePaymentTransactionById(
+  paymentTransactionId: number,
+  updatePaymentDto: UpdatePaymentTransactionDto,
+  username?: string 
+): Promise<{
+  paymentTransaction: PaymentTransactionResponseDto;
+  paymentReceived: number;
+}> {
+  try {
+    const updatedTransaction = await this.paymentTransactionsRepository.updatePaymentTransactionById(
+      paymentTransactionId,
+      updatePaymentDto,
+      username 
+    );
+
+    const paymentReceived = await this.paymentTransactionsRepository.getPaymentReceivedByOrderId(updatedTransaction.orderId!);
+
+    return {
+      paymentTransaction: this.mapPaymentTransaction(updatedTransaction),
+      paymentReceived,
+    };
+  } catch (error: any) {
+    throw new HttpException(500, `Error updating payment transaction: ${error.message}`);
   }
+}
+
 
   async deletePaymentTransactionById(paymentTransactionId: number): Promise<{
     message: string;

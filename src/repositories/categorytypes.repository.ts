@@ -14,7 +14,7 @@ export class CategoryTypeRepository {
       return { categoryTypes, totalCount };
     } catch (error) {
       throw new HttpException(500, `Error retrieving category types: ${error.message}`);
-    }
+    }    
   }
 
   // Get a category type by ID

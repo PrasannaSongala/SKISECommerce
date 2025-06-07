@@ -1,6 +1,5 @@
 //src/controllers/categorytypes.controller.ts
 
-
 import { JsonController, Get, Post, Put, Delete, Param, Body, UseBefore, QueryParam } from 'routing-controllers';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { Service } from 'typedi';

@@ -9,22 +9,23 @@ import Inventory from '@/models/inventory';
 @Service()
 export class OrderDispatchDetailRepository {
   // Retrieve all order dispatch details, optionally filtered by orderId
-  public async getAllOrderDispatchDetails(orderId?: number): Promise<OrderDispatchDetail[]> {
-    try {
-      const queryOptions: any = {
-        include: [OrderList],
-      };
+ public async getAllOrderDispatchDetails(orderId?: number): Promise<OrderDispatchDetail[]> {
+  try {
+    const queryOptions: any = {
+      include: [{ model: OrderList, as: 'order' }],
+    };
 
-      if (orderId) {
-        queryOptions.where = { orderId };
-      }
-
-      const orderDispatchDetails = await OrderDispatchDetail.findAll(queryOptions);
-      return orderDispatchDetails;
-    } catch (error) {
-      throw new HttpException(500, `Error retrieving order dispatch details: ${error.message}`);
+    if (orderId) {
+      queryOptions.where = { orderId };
     }
+
+    const orderDispatchDetails = await OrderDispatchDetail.findAll(queryOptions);
+    return orderDispatchDetails;
+  } catch (error) {
+    throw new HttpException(500, `Error retrieving order dispatch details: ${error.message}`);
   }
+}
+
 
   // Get an order dispatch detail by its ID
   public async getOrderDispatchDetailById(orderDispatchId: number): Promise<OrderDispatchDetail> {

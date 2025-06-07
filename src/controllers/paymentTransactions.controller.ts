@@ -8,6 +8,7 @@ import {
   Delete,
   Param,
   Body,
+  Req,
   QueryParam,
   UseBefore,
 } from 'routing-controllers';
@@ -69,21 +70,24 @@ export class PaymentTransactionsController {
   }
 
   @Put('/:id')
-  @OpenAPI({ summary: 'Update a payment transaction by ID' })
-  @UseBefore(validationMiddleware(UpdatePaymentTransactionDto))
-  async updatePaymentTransactionById(
-    @Param('id') id: number,
-    @Body() updateDto: UpdatePaymentTransactionDto
-  ): Promise<{
-    paymentTransaction: PaymentTransactionResponseDto;
-    paymentReceived: number;
-  }> {
-    try {
-      return await this.paymentTransactionsService.updatePaymentTransactionById(id, updateDto);
-    } catch (error) {
-      throw new HttpException(500, `Error updating payment transaction: ${error.message}`);
-    }
+@OpenAPI({ summary: 'Update a payment transaction by ID' })
+@UseBefore(validationMiddleware(UpdatePaymentTransactionDto))
+async updatePaymentTransactionById(
+  @Param('id') id: number,
+  @Body() updateDto: UpdatePaymentTransactionDto,
+  @Req() req: any 
+): Promise<{
+  paymentTransaction: PaymentTransactionResponseDto;
+  paymentReceived: number;
+}> {
+  try {
+    const username = req.user?.username || 'Admin'; // 👈 fallback handled here
+    return await this.paymentTransactionsService.updatePaymentTransactionById(id, updateDto, username);
+  } catch (error) {
+    throw new HttpException(500, `Error updating payment transaction: ${error.message}`);
   }
+}
+
 
   @Delete('/:id')
   @OpenAPI({ summary: 'Delete a payment transaction by ID' })

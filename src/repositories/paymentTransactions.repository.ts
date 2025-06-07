@@ -75,22 +75,31 @@ export class PaymentTransactionsRepository {
   }
 
   // Update a payment transaction by ID
-  public async updatePaymentTransactionById(id: number, updateDto: any): Promise<PaymentTransactions> {
-    try {
-      const transaction = await this.getPaymentTransactionById(id);
+  public async updatePaymentTransactionById(
+  id: number,
+  updateDto: any,
+  username?: string
+): Promise<PaymentTransactions> {
+  try {
+    const transaction = await this.getPaymentTransactionById(id);
 
-      if (transaction.paymentMode?.toLowerCase().includes('online')) {
-        throw new HttpException(403, 'Online transactions cannot be edited');
-      }
-
-      await transaction.update(updateDto);
-      await this.updateOrderPaymentStatus(transaction.orderId!);
-
-      return transaction;
-    } catch (error: any) {
-      throw new HttpException(500, `Failed to update payment transaction: ${error.message}`);
+    if (transaction.paymentMode?.toLowerCase().includes('online')) {
+      throw new HttpException(403, 'Online transactions cannot be edited');
     }
+
+    // 👇 Set updatedBy dynamically
+    updateDto.updatedBy = username || 'Admin';
+    updateDto.updatedAt = new Date();
+
+    await transaction.update(updateDto);
+    await this.updateOrderPaymentStatus(transaction.orderId!);
+
+    return transaction;
+  } catch (error: any) {
+    throw new HttpException(500, `Failed to update payment transaction: ${error.message}`);
   }
+}
+
 
   // Soft delete a payment transaction by ID
   public async deletePaymentTransactionById(id: number): Promise<{ message: string }> {

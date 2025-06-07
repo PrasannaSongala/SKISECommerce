@@ -1,3 +1,5 @@
+//src/models/sequelize.ts
+
 // #region IMPORTS
 import { Sequelize } from 'sequelize';
 import { Service } from 'typedi';

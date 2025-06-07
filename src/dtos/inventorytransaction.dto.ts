@@ -415,3 +415,21 @@ export class InventoryTransactionResponseDto {
   @Type(() => Date)
   public updatedAt!: Date;
 }
+export class CreateBulkInventoryTransactionDto {
+  sellerId: number;
+  invoiceId: string;
+  purchaseDate: Date;
+  vehicleNumber?: string;
+  transportationCost?: number;
+  loadingCost?: number;
+  unloadingCost?: number;
+  sgstCost?: number;
+  cgstCost?: number;
+  igstCost?: number;
+  otherCost?: number;
+  inventoryList: {
+    inventoryId: number;
+    quantity: number;
+    productCost: number;
+  }[];
+}

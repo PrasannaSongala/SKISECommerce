@@ -1,8 +1,15 @@
+//src/controllers/inventorytransaction.controller.ts
+
 import { JsonController, Get, Post, Put, Delete, Param, Body, UseBefore } from 'routing-controllers';
 import { OpenAPI } from 'routing-controllers-openapi';
 import { Service } from 'typedi';
 import { InventoryTransactionService } from '@/services/inventorytransaction.service';
-import { CreateInventoryTransactionDto, UpdateInventoryTransactionDto, InventoryTransactionResponseDto } from '@/dtos/inventorytransaction.dto';
+import {
+  CreateInventoryTransactionDto,
+  UpdateInventoryTransactionDto,
+  InventoryTransactionResponseDto,
+  CreateBulkInventoryTransactionDto,
+} from '@/dtos/inventorytransaction.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
 
@@ -37,11 +44,27 @@ export class InventoryTransactionController {
   @Post('/')
   @OpenAPI({ summary: 'Create a new inventory transaction' })
   @UseBefore(validationMiddleware(CreateInventoryTransactionDto))
-  public async createInventoryTransaction(@Body() createInventoryTransactionDto: CreateInventoryTransactionDto): Promise<InventoryTransactionResponseDto> {
+  public async createInventoryTransaction(
+    @Body() createInventoryTransactionDto: CreateInventoryTransactionDto
+  ): Promise<InventoryTransactionResponseDto> {
     try {
       return await this.inventoryTransactionService.createInventoryTransaction(createInventoryTransactionDto);
     } catch (error) {
       throw new HttpException(500, `Error creating inventory transaction: ${error.message}`);
+    }
+  }
+
+  // ✅ Bulk create inventory transactions
+  @Post('/bulk')
+  @OpenAPI({ summary: 'Create multiple inventory transactions in bulk' })
+  @UseBefore(validationMiddleware(CreateBulkInventoryTransactionDto))
+  public async createBulkInventoryTransactions(
+    @Body() createBulkInventoryTransactionDto: CreateBulkInventoryTransactionDto
+  ): Promise<InventoryTransactionResponseDto[]> {
+    try {
+      return await this.inventoryTransactionService.createBulkInventoryTransactions(createBulkInventoryTransactionDto);
+    } catch (error) {
+      throw new HttpException(500, `Error creating bulk inventory transactions: ${error.message}`);
     }
   }
 

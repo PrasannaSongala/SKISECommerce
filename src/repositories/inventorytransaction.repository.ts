@@ -1,3 +1,5 @@
+//src/repositories/inventorytransaction.repository.ts
+
 import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
 import InventoryTransaction from '@/models/inventorytransaction';  
@@ -76,4 +78,78 @@ export class InventoryTransactionRepository {
       throw new HttpException(500, `Error deleting inventory transaction: ${error.message}`);
     }
   }
+  // Create multiple inventory transactions from bulk input
+public async createBulkInventoryTransactions(payload: {
+  sellerId: number;
+  invoiceId: string;
+  purchaseDate: Date;
+  vehicleNumber?: string;
+  transportationCost?: number;
+  loadingCost?: number;
+  unloadingCost?: number;
+  sgstCost?: number;
+  cgstCost?: number;
+  igstCost?: number;
+  otherCost?: number;
+  inventoryList: {
+    inventoryId: number;
+    quantity: number;
+    productCost: number;
+  }[];
+}): Promise<InventoryTransaction[]> {
+  try {
+    const {
+      sellerId,
+      invoiceId,
+      purchaseDate,
+      vehicleNumber,
+      transportationCost = 0,
+      loadingCost = 0,
+      unloadingCost = 0,
+      sgstCost = 0,
+      cgstCost = 0,
+      igstCost = 0,
+      otherCost = 0,
+      inventoryList,
+    } = payload;
+
+    const totalQuantity = inventoryList.reduce((sum, item) => sum + item.quantity, 0);
+    if (totalQuantity === 0) throw new HttpException(400, 'Total quantity cannot be zero');
+
+    const transactions: InventoryTransaction[] = [];
+
+    for (const item of inventoryList) {
+      const quantityRatio = item.quantity / totalQuantity;
+
+      const transaction = await InventoryTransaction.create({
+        sellerId,
+        inventoryId: item.inventoryId,
+        invoiceId,
+        purchaseDate,
+        vehicleNumber,
+        quantity: item.quantity,
+        remainingQuantity: item.quantity,
+        productCost: item.productCost,
+        transportationCost: +(transportationCost * quantityRatio).toFixed(2),
+        loadingCost: +(loadingCost * quantityRatio).toFixed(2),
+        unloadingCost: +(unloadingCost * quantityRatio).toFixed(2),
+        sgstCost: +(sgstCost * quantityRatio).toFixed(2),
+        cgstCost: +(cgstCost * quantityRatio).toFixed(2),
+        igstCost: +(igstCost * quantityRatio).toFixed(2),
+        otherCost: +(otherCost * quantityRatio).toFixed(2),
+        totalCost: +(item.productCost + (transportationCost + loadingCost + unloadingCost + sgstCost + cgstCost + igstCost + otherCost) * quantityRatio).toFixed(2),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      transactions.push(transaction);
+    }
+
+    return transactions;
+  } catch (error) {
+    throw new HttpException(500, `Error creating bulk inventory transactions: ${error.message}`);
+  }
 }
+
+}
+
