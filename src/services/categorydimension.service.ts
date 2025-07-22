@@ -1,4 +1,4 @@
-// src/services/categorydimension.service.ts
+ // src/services/categorydimension.service.ts
 
 import { Service } from 'typedi';
 import { CategoryDimensionRepository } from '@/repositories/categorydimension.repository';

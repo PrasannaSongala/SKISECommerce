@@ -37,7 +37,7 @@ export class OrderRepository {
   };
 
   private readonly validStatusTransitions: Record<string, string[]> = {
-    'New': ['Pending', 'Cancelled'],
+     'New': ['Pending', 'Cancelled', 'Approved'], // ✅ Added "Approved"
     'Pending': ['Shipped', 'Cancelled'],
     'Shipped': ['Delivered', 'Cancelled'],
     'Delivered': ['Closed'],
@@ -147,15 +147,16 @@ export class OrderRepository {
         throw new HttpException(400, `Invalid payment status: ${updateOrderDto.paymentStatus}`);
       }
 
-      if (updateOrderDto.orderStatus) {
-        const currentStatus = order.orderStatus;
-        const nextStatus = updateOrderDto.orderStatus;
-        const validNextStatuses = this.validStatusTransitions[currentStatus] || [];
+     if (updateOrderDto.orderStatus) {
+  const currentStatus = order.orderStatus;
+  const nextStatus = updateOrderDto.orderStatus;
+  const validNextStatuses = this.validStatusTransitions[currentStatus] || [];
 
-        if (!validNextStatuses.includes(nextStatus)) {
-          throw new HttpException(400, `Invalid status transition from ${currentStatus} to ${nextStatus}`);
-        }
-      }
+  if (!validNextStatuses.includes(nextStatus)) {
+    throw new HttpException(400, `Invalid status transition from ${currentStatus} to ${nextStatus}`);
+  }
+}
+
 
       return await order.update(updateOrderDto);
     } catch (error: any) {
@@ -240,7 +241,7 @@ public async getDashboardOrderSummary(
 
     const rawCounts: Record<string, number> = {};
     for (const row of result) {
-      const { orderStatus, count } = row.toJSON() as { orderStatus: string; count: number };
+  const { orderStatus, count } = row.toJSON() as unknown as { orderStatus: string; count: number };
       rawCounts[orderStatus] = Number(count);
     }
 

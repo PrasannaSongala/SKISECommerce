@@ -235,4 +235,57 @@ public async getSalesSummary(
   }
 }
 
+/**
+ * Updates order status actions like "mark as paid" or "approve order".
+ * Allowed:
+ * - Mark as paid: when order is in New, Approved, PostDelivered status
+ * - Approve order: only when order is in New status
+ * 
+ * @param orderId - ID of the order
+ * @param action - Action string: 'markPaid' | 'approve'
+ */
+public async updateOrderStatusAction(
+  orderId: number,
+  action: 'markPaid' | 'approve'
+): Promise<OrderlistResponseDto> {
+  try {
+    const order = await this.orderRepository.getOrderById(orderId);
+    if (!order) {
+      throw new HttpException(404, `Order with id ${orderId} not found`);
+    }
+
+    const currentStatus = order.orderStatus?.trim();
+    const currentPaymentStatus = order.paymentStatus?.trim();
+
+    if (action === 'markPaid') {
+      const allowedStatuses = ['New', 'Approved', 'PostDelivered'];
+      if (!currentStatus || !allowedStatuses.includes(currentStatus)) {
+        throw new HttpException(400, `Cannot mark payment for order in '${currentStatus}' status`);
+      }
+
+      // Optionally skip if already paid
+      if (currentPaymentStatus === 'paid') {
+        return this.autoMapper.mapper.map(order, OrderList, OrderlistResponseDto);
+      }
+
+      await this.orderRepository.updateOrderById(orderId, { paymentStatus: 'paid' });
+    }
+
+    if (action === 'approve') {
+      if (currentStatus !== 'New') {
+        throw new HttpException(400, `Only orders with 'New' status can be approved`);
+      }
+
+      await this.orderRepository.updateOrderById(orderId, { orderStatus: 'Approved' });
+    }
+
+    const updatedOrder = await this.orderRepository.getOrderById(orderId);
+    return this.autoMapper.mapper.map(updatedOrder, OrderList, OrderlistResponseDto);
+
+  } catch (error: any) {
+    throw new HttpException(500, `Error performing order action: ${error.message}`);
+  }
+}
+
+
 }

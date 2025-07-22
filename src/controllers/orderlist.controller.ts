@@ -229,4 +229,23 @@ async getDashboardOrderSummary(
 
     return this.orderListService.getSalesSummary(locId, startDate, endDate);
   }
+
+  @Post('/:id/mark-payment')
+@OpenAPI({
+  summary: 'Mark payment for an order',
+  description: 'Marks payment for orders in New, Approved, or Post Delivered status',
+})
+async markPayment(@Param('id') orderId: number): Promise<OrderlistResponseDto> {
+  return await this.orderListService.updateOrderStatusAction(orderId, 'markPaid');
+}
+
+@Post('/:id/approve')
+@OpenAPI({
+  summary: 'Approve a New order',
+  description: 'Approves an order only if its current status is New',
+})
+async approveOrder(@Param('id') orderId: number): Promise<OrderlistResponseDto> {
+  return await this.orderListService.updateOrderStatusAction(orderId, 'approve');
+}
+
 }

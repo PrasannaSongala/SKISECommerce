@@ -87,7 +87,7 @@ export class PaymentTransactionsRepository {
       throw new HttpException(403, 'Online transactions cannot be edited');
     }
 
-    // 👇 Set updatedBy dynamically
+    //  Set updatedBy dynamically
     updateDto.updatedBy = username || 'Admin';
     updateDto.updatedAt = new Date();
 

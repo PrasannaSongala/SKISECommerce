@@ -10,3 +10,4 @@ export class HttpException extends HttpError {
     this.message = message;
   }
 }
+ 
