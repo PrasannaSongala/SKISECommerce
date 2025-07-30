@@ -19,6 +19,7 @@ export class OrderDeliveryDetailController {
   @OpenAPI({
     summary: 'Get all order delivery details',
     description: 'Returns a list of all order delivery details',
+    
   })
   async getAllOrderDeliveryDetails(): Promise<{ orderDeliveryDetails: OrderDeliveryDetailResponseDto[] }> {
     try {

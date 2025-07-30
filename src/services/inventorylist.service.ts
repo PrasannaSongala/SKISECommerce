@@ -83,4 +83,34 @@ export class InventoryListService {
       throw new HttpException(500, `Error deleting inventory item: ${error.message}`);
     }
   }
+
+ async addBulkInventory(payload: {
+  sellerId: number;
+  invoiceId: string;
+  purchaseDate: Date;
+  vehicleNumber: string;
+  inventoryList: { productId: number; quantity: number; baseCost: number }[];
+  transportationCost?: number;
+  loadingCost?: number;
+  unloadingCost?: number;
+  tax?: number;
+  otherCosts?: number;
+}): Promise<{ inventoryItems: InventoryListResponseDto[] }> {
+  try {
+    // 🛠 Call repository logic
+    const createdInventories = await this.inventoryRepository.addBulkInventory(payload);
+
+    // 🎯 Map to DTOs
+    const dtoItems: InventoryListResponseDto[] = createdInventories.map(item =>
+      this.autoMapper.mapper.map(item, InventoryList, InventoryListResponseDto)
+    );
+
+    return { inventoryItems: dtoItems };
+  } catch (error: any) {
+    console.error("Error in addBulkInventory service:", error);
+    throw new HttpException(500, `Error adding bulk inventory: ${error.message}`);
+  }
+}
+
+
 }

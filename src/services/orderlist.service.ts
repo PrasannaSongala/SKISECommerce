@@ -287,5 +287,32 @@ public async updateOrderStatusAction(
   }
 }
 
-
+/**
+ * Retrieves time-series data of sales or pending payments based on time duration and optional filters.
+ * 
+ * @param options Object containing:
+ *  - locationId: number
+ *  - type: 'sales' | 'pending'
+ *  - timeDuration: 'weekly' | 'monthly' | 'yearly'
+ *  - valueType: 'amount' | 'quantity' (only for sales)
+ *  - category: optional string (filter for sales)
+ *  - orderType: 'allOrders' | 'pastDueDate' (only for pending)
+ * @returns An array of { timeLabel, value } representing the time-series graph data
+ */
+public async getSalesAndPendingSummaryByTime(options: {
+    locationId: number;
+    type: 'sales' | 'pending';
+    timeDuration: 'weekly' | 'monthly' | 'yearly';
+    valueType?: 'amount' | 'quantity';        // Only relevant for type 'sales'
+    category?: string;                        // Optional category filter (sales only)
+    orderType?: 'allOrders' | 'pastDueDate';  // Only relevant for type 'pending'
+    startDate?: string;
+   endDate?: string;
+  }): Promise<{ timeLabel: string; value: number }[]> {
+    try {
+      return await this.orderRepository.getSalesAndPendingSummaryByTime(options);
+    } catch (error: any) {
+      throw new HttpException(500, `Error fetching ${options.type} graph summary: ${error.message}`);
+    }
+  }
 }

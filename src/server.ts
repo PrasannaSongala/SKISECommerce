@@ -37,6 +37,7 @@ import { UserAddressController } from './controllers/useraddress.controller';
 import { UserSessionController } from './controllers/userSession.controller';
 import notificationController from './controllers/notification.controller';
 import { UserLoginController } from './controllers/userLogin.controller';
+import { AuthController } from './controllers/auth.controller';
 
 const controllers = [BrandListController,UserController,UserRegistrationController,
                      LocationsController,SettingsController,CategoryTypeController,
@@ -48,7 +49,7 @@ const controllers = [BrandListController,UserController,UserRegistrationControll
                     OrderItemController,OrderRequestForCancellationListController,
                     PaymentTransactionsController,RazorpayOrderController,HomepageController,UserDetailController,
                     UserAddressController,UserSessionController,UserLoginController,notificationController,
-                   ];
+                   AuthController];
 
                     
 const app = new App(controllers);

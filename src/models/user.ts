@@ -1,20 +1,23 @@
+//src/models/user.ts
+
 import { DataTypes, Model } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
 import Role from './roles'; 
 
 class User extends Model {
-  public id!: string; // char(36)
-  public mobileNumber!: string | null;
-  public fullName!: string | null;
-  public roleId!: number | null;
-  public isMobileConfirmed!: boolean | null;
-  public isDeleted!: boolean | null;
-  public createdBy!: string | null;
-  public updatedBy!: string | null;
-  public deletedBy!: string | null;
-  public createdAt!: Date;
-  public updatedAt!: Date;
+  declare id: string;
+  declare mobileNumber: string | null;
+  declare fullName: string | null;
+  declare roleId: number | null;
+  declare isMobileConfirmed: boolean | null;
+  declare isDeleted: boolean | null;
+  declare createdBy: string | null;
+  declare updatedBy: string | null;
+  declare deletedBy: string | null;
+  declare createdAt: Date;
+  declare updatedAt: Date;
 }
+
 
 User.init(
   {
@@ -24,11 +27,13 @@ User.init(
       allowNull: false,
       defaultValue: DataTypes.UUIDV4,  // Auto-generate UUID on create
     },
-    mobileNumber: {
-      type: DataTypes.STRING(10),
-      allowNull: true,
-      defaultValue: '0',
-    },
+   mobileNumber: {
+  type: DataTypes.STRING(10),
+  allowNull: true,
+  unique: true, // ✅ Add this
+  defaultValue: '0',
+},
+
     fullName: {
       type: DataTypes.STRING(255),
       allowNull: true,

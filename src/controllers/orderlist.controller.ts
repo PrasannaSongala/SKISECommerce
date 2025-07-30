@@ -248,4 +248,51 @@ async approveOrder(@Param('id') orderId: number): Promise<OrderlistResponseDto> 
   return await this.orderListService.updateOrderStatusAction(orderId, 'approve');
 }
 
+ /**
+   * Graph: Total Sales vs Time
+   * Example: /orderlist/graphs/sales-vs-time/1?timeDuration=monthly&valueType=amount
+   */
+  @Get('/graphs/sales-vs-time/:locationId')
+  @OpenAPI({ summary: 'Graph: Total Sales vs Time' })
+  async getSalesGraphByDate(
+    @Param('locationId') locationId: string,
+    @QueryParam('timeDuration') timeDuration: 'weekly' | 'monthly' | 'yearly' = 'monthly',
+    @QueryParam('valueType') valueType: 'amount' | 'quantity' = 'amount',
+    @QueryParam('category') category?: string,
+  ): Promise<{ timeLabel: string; value: number }[]> {
+    return await this.orderListService.getSalesAndPendingSummaryByTime({
+      locationId: Number(locationId),
+      type: 'sales',
+      timeDuration,
+      valueType,
+      category,
+    });
+  }
+
+  /**
+   * Graph: Total Pending Amount vs Time
+   * Example: /orderlist/graphs/pending-vs-time/1?timeDuration=monthly&orderType=allOrders
+   */
+  // src/controllers/orderlist.controller.ts
+
+@Get('/graphs/pending-vs-time/:locationId')
+@OpenAPI({ summary: 'Graph: Total Pending Amount vs Time' })
+async getPendingAmountGraphByDate(
+  @Param('locationId') locationId: string,
+  @QueryParam('timeDuration') timeDuration: 'weekly' | 'monthly' | 'yearly' = 'monthly',
+  @QueryParam('orderType') orderType: 'allOrders' | 'pastDueDate' = 'allOrders',
+  @QueryParam('startDate') startDate?: string,
+  @QueryParam('endDate') endDate?: string,
+): Promise<{ timeLabel: string; value: number }[]> {
+  return await this.orderListService.getSalesAndPendingSummaryByTime({
+    locationId: Number(locationId),
+    type: 'pending',
+    timeDuration,
+    orderType,
+    startDate,
+    endDate,
+  });
+}
+
+
 }

@@ -63,3 +63,4 @@ export const brandlistProfile: MappingProfile = (mapper) => {
     forMember((d) => d.isDisabled, mapFrom((s: brandlist) => Boolean(s.isDisabled ? 1 : 0)))
   );
 };
+ 

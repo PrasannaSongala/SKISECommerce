@@ -4,15 +4,16 @@ import { Model, DataTypes } from 'sequelize';
 import { SequelizeConnection } from './sequelize';
 
 class UserRegistration extends Model {
-  id!: number;
-  mobileNumber!: string | null;
-  otp!: string | null;
-  otpExpiry!: Date | null;
-  numberOfOtpSent!: number;
-  numberOfOtpTried!: number;
-  createdAt!: Date;
-  updatedAt!: Date;
+  declare id: number;
+  declare mobileNumber: string | null;
+  declare otp: string | null;
+  declare otpExpiry: Date | null;
+  declare numberOfOtpSent: number;
+  declare numberOfOtpTried: number;
+  declare createdAt: Date;
+  declare updatedAt: Date;
 }
+
 
 UserRegistration.init(
   {
@@ -69,3 +70,4 @@ UserRegistration.init(
 );
 
 export default UserRegistration;
+ 

@@ -624,3 +624,11 @@ export class UpdateAdditionalCostsDto {
   public tcsCost?: number;
 }
 
+
+
+// In orderdispatchdetail.dto.ts
+export class MarkDeliveredDto {
+  receiverName?: string;
+  receiverMobile?: string;
+  deliveryComments?: string;
+}

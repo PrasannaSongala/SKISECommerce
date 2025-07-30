@@ -21,6 +21,7 @@ import {
 } from '@/dtos/inventorylist.dto';
 import { validationMiddleware } from '@/middlewares/validation.middleware';
 import { HttpException } from '@/exceptions/HttpException';
+import { AddBulkInventoryDto } from '@/dtos/inventorylist.dto';
 
 @Service()
 @JsonController('/inventorylist')
@@ -116,4 +117,23 @@ export class InventoryListController {
       throw new HttpException(500, `Error deleting inventory item: ${error.message}`);
     }
   }
+
+ @Post('/bulk')
+@OpenAPI({
+  summary: 'Add bulk inventory items',
+  description: 'Adds multiple inventory items in one transaction with cost allocation.',
+})
+async addBulkInventory(
+  @Body() bulkDto: AddBulkInventoryDto
+): Promise<{ inventoryItems: InventoryListResponseDto[] }> {
+  try {
+    const result = await this.inventoryListService.addBulkInventory(bulkDto);
+    return result;
+  } catch (error: any) {
+    console.error('Error in addBulkInventory controller:', error);
+    throw new HttpException(500, `Error adding bulk inventory: ${error.message}`);
+  }
+}
+
+
 }

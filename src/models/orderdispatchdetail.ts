@@ -100,9 +100,11 @@ OrderDispatchDetail.init(
       allowNull: true,
     },
     dispatchStatus: {
-      type: DataTypes.STRING(255),
-      allowNull: true,
-    },
+    type: DataTypes.ENUM('New', 'Out for Delivery', 'Delivered'),
+    allowNull: false,
+    defaultValue: 'New',
+  },
+
     creditDate: {
       type: DataTypes.DATE,
       allowNull: true,

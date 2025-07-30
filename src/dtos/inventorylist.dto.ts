@@ -192,3 +192,22 @@ export class InventoryListListResponseDto {
   @IsString()
   public locationName?: string;
 }
+
+export interface BulkInventoryItemDto {
+  productId: number;
+  quantity: number;
+  baseCost: number;
+}
+
+export interface AddBulkInventoryDto {
+  sellerId: number;
+  invoiceId: string;
+  purchaseDate: Date;
+  vehicleNumber: string;
+  inventoryList: BulkInventoryItemDto[];
+  transportationCost?: number;
+  loadingCost?: number;
+  unloadingCost?: number;
+  tax?: number;
+  otherCosts?: number;
+}

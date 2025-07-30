@@ -7,6 +7,7 @@ import OrderItem from '@/models/orderitem';
 import { Sequelize } from 'sequelize';
 import { Op } from 'sequelize';
 import OrderDispatchDetail from '@/models/orderdispatchdetail';
+import dayjs from 'dayjs';
 
 
 @Service()
@@ -47,7 +48,7 @@ export class OrderRepository {
     'Out for Delivery': ['Delivered'],
     'Payment Pending': ['Closed']
   };
-
+ 
   /**
    * Retrieve all orders by locationId with optional filters.
    */
@@ -241,7 +242,7 @@ public async getDashboardOrderSummary(
 
     const rawCounts: Record<string, number> = {};
     for (const row of result) {
-  const { orderStatus, count } = row.toJSON() as unknown as { orderStatus: string; count: number };
+    const { orderStatus, count } = row.toJSON() as unknown as { orderStatus: string; count: number };
       rawCounts[orderStatus] = Number(count);
     }
 
@@ -335,6 +336,128 @@ public async getSalesSummary(
     };
   } catch (error: any) {
     throw new HttpException(500, `Error fetching sales summary: ${error.message}`);
+  }
+}
+public async getSalesAndPendingSummaryByTime(options: {
+  locationId: number;
+  type: 'sales' | 'pending';
+  timeDuration: 'weekly' | 'monthly' | 'yearly';
+  valueType?: 'amount' | 'quantity';         // Only for sales
+  category?: string;                         // Optional filter by category
+  orderType?: 'allOrders' | 'pastDueDate';   // Only for pending
+  startDate?: string;
+  endDate?: string;
+}): Promise<{ timeLabel: string; value: number }[]> {
+  const {
+    locationId,
+    type,
+    timeDuration,
+    valueType = 'amount',
+    category,
+    orderType = 'allOrders',
+    startDate,
+    endDate,
+  } = options;
+
+  try {
+    const dateFormatMap = {
+      weekly: '%Y-%u', // ISO week number
+      monthly: '%Y-%m',
+      yearly: '%Y',
+    };
+
+    const dateLabelFormat = {
+      weekly: 'YYYY-[W]WW',
+      monthly: 'YYYY-MM',
+      yearly: 'YYYY',
+    };
+
+    const timeColumn = Sequelize.fn(
+      'DATE_FORMAT',
+      Sequelize.col('OrderList.createdAt'),
+      dateFormatMap[timeDuration]
+    );
+
+    const attributes: any[] = [[timeColumn, 'timeLabel']];
+
+    if (type === 'sales') {
+      if (valueType === 'quantity') {
+        attributes.push([
+          Sequelize.fn(
+            'SUM',
+            Sequelize.literal('`orderitems`.`quantity` * `orderitems`.`conversionRatio`')
+          ),
+          'value',
+        ]);
+      } else {
+        attributes.push([
+          Sequelize.fn('SUM', Sequelize.col('OrderList.totalCost')),
+          'value',
+        ]);
+      }
+    } else {
+      // type === 'pending'
+      attributes.push([
+        Sequelize.fn(
+          'SUM',
+          Sequelize.literal('OrderList.totalCost - OrderList.advanceTokenCost')
+        ),
+        'value',
+      ]);
+    }
+
+    const whereConditions: any = { locationId };
+
+    // Date range filter
+    if (startDate && endDate) {
+      whereConditions.createdAt = { [Op.between]: [startDate, endDate] };
+    } else if (startDate) {
+      whereConditions.createdAt = { [Op.gte]: startDate };
+    } else if (endDate) {
+      whereConditions.createdAt = { [Op.lte]: endDate };
+    }
+
+    // Pending-specific filters
+    if (type === 'pending') {
+      whereConditions.paymentStatus = 'pending';
+
+      if (orderType === 'pastDueDate') {
+        whereConditions.orderStatus = {
+          [Op.in]: ['Delivered', 'PostDelivered'], // Add more as needed
+        };
+      }
+    }
+
+    const include: any[] = [];
+
+    if (type === 'sales' && valueType === 'quantity') {
+      include.push({
+        model: OrderItem,
+        as: 'orderitems',
+        attributes: [],
+        required: true,
+        where: category ? { category } : undefined,
+      });
+    }
+
+    type TimeSeriesResult = { timeLabel: string; value: number };
+
+    const result = await OrderList.findAll({
+      where: whereConditions,
+      include,
+      attributes,
+      group: ['timeLabel'],
+      order: [[Sequelize.literal('timeLabel'), 'ASC']],
+      raw: true,
+      subQuery: false,
+    }) as unknown as TimeSeriesResult[];
+
+    return result.map((row) => ({
+      timeLabel: dayjs(row.timeLabel, dateLabelFormat[timeDuration]).format(dateLabelFormat[timeDuration]),
+      value: Number(row.value),
+    }));
+  } catch (error: any) {
+    throw new HttpException(500, `Error generating ${type} graph summary: ${error.message}`);
   }
 }
 

@@ -7,6 +7,7 @@ import InventoryList from '@/models/inventorylist';
 import BrandList from '@/models/brandlist';
 import CategoryTypes from '@/models/categorytypes';
 import Location from '@/models/location';
+import ProductList from '@/models/productlist';
 
 @Service()
 export class InventoryRepository {
@@ -100,4 +101,89 @@ export class InventoryRepository {
       throw new HttpException(500, `Error retrieving inventories for location ${locationId}: ${error.message}`);
     }
   }
+
+  // Add bulk inventory
+public async addBulkInventory(payload: {
+  sellerId: number;
+  invoiceId: string;
+  purchaseDate: Date;
+  vehicleNumber: string;
+  inventoryList: { productId: number; quantity: number; baseCost: number }[];
+  transportationCost?: number;
+  loadingCost?: number;
+  unloadingCost?: number;
+  tax?: number;
+  otherCosts?: number;
+}): Promise<InventoryList[]> {
+  const {
+    sellerId,
+    invoiceId,
+    purchaseDate,
+    vehicleNumber,
+    inventoryList,
+    transportationCost = 0,
+    loadingCost = 0,
+    unloadingCost = 0,
+    tax = 0,
+    otherCosts = 0
+  } = payload;
+
+  try {
+    const totalQty = inventoryList.reduce((sum, item) => sum + item.quantity, 0);
+    const totalExtraCost = transportationCost + loadingCost + unloadingCost + tax + otherCosts;
+
+    if (totalQty === 0) {
+      throw new HttpException(400, 'Total quantity cannot be zero');
+    }
+
+    const inventoriesToCreate = [];
+
+    for (const item of inventoryList) {
+  const product = await ProductList.findByPk(item.productId);
+
+  console.log('Checking product ID:', item.productId);
+  console.log('Fetched product:', product);
+
+if (!product) {
+  throw new HttpException(400, `Product with ID ${item.productId} not found`);
+}
+const productData = product.get({ plain: true });
+
+if (!productData.name) {
+  throw new HttpException(400, `Product with ID ${item.productId} has no name`);
+}
+
+const quantityShare = item.quantity / totalQty;
+const extraCostShare = quantityShare * totalExtraCost;
+const totalCost = item.baseCost + (extraCostShare / item.quantity);
+
+inventoriesToCreate.push({
+  name: productData.name,
+  quantity: item.quantity,
+  cost: totalCost,
+  sellerId,
+  invoiceId,
+  purchaseDate,
+  vehicleNumber,
+  transportationCost: quantityShare * transportationCost,
+  loadingCost: quantityShare * loadingCost,
+  unloadingCost: quantityShare * unloadingCost,
+  tax: quantityShare * tax,
+  otherCosts: quantityShare * otherCosts,
+  brandId: productData.brandId ?? null,
+  categoryId: productData.categoryId ?? null,
+  locationId: productData.locationId ?? null,
+  createdAt: new Date(),
+  updatedAt: new Date()
+});
+
+}
+
+    const createdInventories = await InventoryList.bulkCreate(inventoriesToCreate);
+    return createdInventories;
+  } catch (error: any) {
+    throw new HttpException(500, `Error adding bulk inventory: ${error.message}`);
+  }
+}
+
 }

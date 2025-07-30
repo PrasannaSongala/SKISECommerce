@@ -5,7 +5,13 @@ import { HttpException } from '../exceptions/HttpException';
 import { AutoMapperManager } from '@/mapper-profiles/mapper';
 import { OrderDispatchDetailRepository } from '../repositories/orderdispatchdetail.repository';
 import OrderDispatchDetail from '../models/orderdispatchdetail';
-import { CreateOrderDispatchDetailDto, UpdateOrderDispatchDetailDto, OrderDispatchDetailResponseDto, UpdateAdditionalCostsDto } from '@/dtos/orderdispatchdetail.dto';
+import {
+  CreateOrderDispatchDetailDto,
+  UpdateOrderDispatchDetailDto,
+  OrderDispatchDetailResponseDto,
+  UpdateAdditionalCostsDto,
+  MarkDeliveredDto
+} from '@/dtos/orderdispatchdetail.dto';
 
 @Service()
 export class OrderDispatchDetailService {
@@ -14,76 +20,102 @@ export class OrderDispatchDetailService {
     private readonly autoMapper: AutoMapperManager
   ) {}
 
-  // Retrieve all order dispatch details, optionally filtered by orderId
+  /**
+   * Retrieve all dispatch trucks. Filters by orderId if provided.
+   */
   public async getAllOrderDispatchDetails(orderId?: number): Promise<OrderDispatchDetailResponseDto[]> {
     try {
       const orderDispatchDetails = await this.orderDispatchDetailRepository.getAllOrderDispatchDetails(orderId);
-      const orderDispatchDtos = orderDispatchDetails.map((detail) =>
+      return orderDispatchDetails.map(detail =>
         this.autoMapper.mapper.map(detail, OrderDispatchDetail, OrderDispatchDetailResponseDto)
       );
-      return orderDispatchDtos;
     } catch (error) {
       throw new HttpException(500, `Error retrieving order dispatch details: ${error.message}`);
     }
   }
 
-  // Get an order dispatch detail by its ID
+  /**
+   * Get dispatch truck by ID.
+   */
   public async getOrderDispatchDetailById(orderDispatchId: number): Promise<OrderDispatchDetailResponseDto> {
     try {
-      const orderDispatchDetail = await this.orderDispatchDetailRepository.getOrderDispatchDetailById(orderDispatchId);
-      return this.autoMapper.mapper.map(orderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+      const detail = await this.orderDispatchDetailRepository.getOrderDispatchDetailById(orderDispatchId);
+      return this.autoMapper.mapper.map(detail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
     } catch (error) {
       throw new HttpException(500, `Error retrieving order dispatch detail: ${error.message}`);
     }
   }
 
-  // Create a new order dispatch detail
-  public async createOrderDispatchDetail(createOrderDispatchDto: CreateOrderDispatchDetailDto): Promise<OrderDispatchDetailResponseDto> {
+  /**
+   * Create new dispatch truck.
+   */
+  public async createOrderDispatchDetail(createDto: CreateOrderDispatchDetailDto): Promise<OrderDispatchDetailResponseDto> {
     try {
-      const createdOrderDispatchDetail = await this.orderDispatchDetailRepository.createOrderDispatchDetail(createOrderDispatchDto);
-      return this.autoMapper.mapper.map(createdOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+      const created = await this.orderDispatchDetailRepository.createOrderDispatchDetail(createDto);
+      return this.autoMapper.mapper.map(created, OrderDispatchDetail, OrderDispatchDetailResponseDto);
     } catch (error) {
       throw new HttpException(500, `Error creating order dispatch detail: ${error.message}`);
     }
   }
 
-  // Update an existing order dispatch detail by its ID
-  public async updateOrderDispatchDetailById(orderDispatchId: number, updateOrderDispatchDto: UpdateOrderDispatchDetailDto): Promise<OrderDispatchDetailResponseDto> {
+  /**
+   * Edit dispatch truck details (vehicle, invoice, etc.)
+   */
+  public async updateOrderDispatchDetailById(orderDispatchId: number, updateDto: UpdateOrderDispatchDetailDto): Promise<OrderDispatchDetailResponseDto> {
     try {
-      const updatedOrderDispatchDetail = await this.orderDispatchDetailRepository.updateOrderDispatchDetailById(orderDispatchId, updateOrderDispatchDto);
-      return this.autoMapper.mapper.map(updatedOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+      const updated = await this.orderDispatchDetailRepository.updateOrderDispatchDetailById(orderDispatchId, updateDto);
+      return this.autoMapper.mapper.map(updated, OrderDispatchDetail, OrderDispatchDetailResponseDto);
     } catch (error) {
       throw new HttpException(500, `Error updating order dispatch detail: ${error.message}`);
     }
   }
 
-  // Update additional costs (e.g., transportation, loading, unloading, tax)
-  public async updateAdditionalCosts(orderDispatchId: number, updateAdditionalCostsDto: UpdateAdditionalCostsDto): Promise<OrderDispatchDetailResponseDto> {
+  /**
+   * Update truck-level costs like transport, loading/unloading, tax.
+   */
+  public async updateAdditionalCosts(orderDispatchId: number, costDto: UpdateAdditionalCostsDto): Promise<OrderDispatchDetailResponseDto> {
     try {
-      const updatedOrderDispatchDetail = await this.orderDispatchDetailRepository.updateAdditionalCosts(orderDispatchId, updateAdditionalCostsDto);
-      return this.autoMapper.mapper.map(updatedOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+      const updated = await this.orderDispatchDetailRepository.updateAdditionalCosts(orderDispatchId, costDto);
+      return this.autoMapper.mapper.map(updated, OrderDispatchDetail, OrderDispatchDetailResponseDto);
     } catch (error) {
       throw new HttpException(500, `Error updating additional costs: ${error.message}`);
     }
   }
 
-  // Mark an order dispatch detail as delivered
-  public async markAsDelivered(orderDispatchId: number): Promise<OrderDispatchDetailResponseDto> {
+  /**
+   * Mark truck as delivered and update delivery info (receiver, comments).
+   */
+  public async markAsDelivered(orderDispatchId: number, markDto: MarkDeliveredDto): Promise<OrderDispatchDetailResponseDto> {
     try {
-      const updatedOrderDispatchDetail = await this.orderDispatchDetailRepository.markAsDelivered(orderDispatchId);
-      return this.autoMapper.mapper.map(updatedOrderDispatchDetail, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+      const updated = await this.orderDispatchDetailRepository.markAsDelivered(orderDispatchId, markDto);
+      return this.autoMapper.mapper.map(updated, OrderDispatchDetail, OrderDispatchDetailResponseDto);
     } catch (error) {
-      throw new HttpException(500, `Error marking order dispatch detail as delivered: ${error.message}`);
+      throw new HttpException(500, `Error marking dispatch as delivered: ${error.message}`);
     }
   }
 
-  // Delete an order dispatch detail by its ID
+  /**
+   * Delete a dispatch truck only if status is "New".
+   */
   public async deleteOrderDispatchDetailById(orderDispatchId: number): Promise<{ message: string }> {
     try {
-      const result = await this.orderDispatchDetailRepository.deleteOrderDispatchDetailById(orderDispatchId);
-      return result;
+      return await this.orderDispatchDetailRepository.deleteOrderDispatchDetailById(orderDispatchId);
     } catch (error) {
-      throw new HttpException(500, `Error deleting order dispatch detail: ${error.message}`);
+      throw new HttpException(500, `Error deleting dispatch detail: ${error.message}`);
     }
   }
+
+
+/**
+ * Mark a truck as out for delivery (invoice required).
+ */
+public async markAsOutForDelivery(orderDispatchId: number): Promise<OrderDispatchDetailResponseDto> {
+  try {
+    const updated = await this.orderDispatchDetailRepository.markAsOutForDelivery(orderDispatchId);
+    return this.autoMapper.mapper.map(updated, OrderDispatchDetail, OrderDispatchDetailResponseDto);
+  } catch (error) {
+    throw new HttpException(500, `Error marking as out for delivery: ${error.message}`);
+  }
+}
+
 }

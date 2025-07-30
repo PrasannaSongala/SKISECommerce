@@ -4,146 +4,175 @@ import { Service } from 'typedi';
 import { HttpException } from '../exceptions/HttpException';
 import OrderDispatchDetail from '@/models/orderdispatchdetail';
 import OrderList from '@/models/OrderList';
-import Inventory from '@/models/inventory';
+import dayjs from 'dayjs';
+import { Op } from 'sequelize';
 
 @Service()
 export class OrderDispatchDetailRepository {
-  // Retrieve all order dispatch details, optionally filtered by orderId
- public async getAllOrderDispatchDetails(orderId?: number): Promise<OrderDispatchDetail[]> {
-  try {
-    const queryOptions: any = {
-      include: [{ model: OrderList, as: 'order' }],
-    };
-
-    if (orderId) {
-      queryOptions.where = { orderId };
-    }
-
-    const orderDispatchDetails = await OrderDispatchDetail.findAll(queryOptions);
-    return orderDispatchDetails;
-  } catch (error) {
-    throw new HttpException(500, `Error retrieving order dispatch details: ${error.message}`);
-  }
-}
-
-
-  // Get an order dispatch detail by its ID
-  public async getOrderDispatchDetailById(orderDispatchId: number): Promise<OrderDispatchDetail> {
+  // 1. Get all dispatch details
+  public async getAllOrderDispatchDetails(orderId?: number): Promise<OrderDispatchDetail[]> {
     try {
-      const orderDispatchDetail = await OrderDispatchDetail.findByPk(orderDispatchId, {
-        include: [OrderList],
+      const query: any = {
+        include: [{ model: OrderList, as: 'order' }]
+      };
+      if (orderId) query.where = { orderId };
+      return await OrderDispatchDetail.findAll(query);
+    } catch (error) {
+      throw new HttpException(500, `Error fetching dispatch details: ${error.message}`);
+    }
+  }
+
+  // 2. Get single dispatch detail
+  public async getOrderDispatchDetailById(id: number): Promise<OrderDispatchDetail> {
+    try {
+      const dispatch = await OrderDispatchDetail.findByPk(id, {
+        include: [{ model: OrderList, as: 'order' }]
       });
-
-      if (!orderDispatchDetail) {
-        throw new HttpException(404, 'Order dispatch detail not found');
-      }
-
-      return orderDispatchDetail;
+      if (!dispatch) throw new HttpException(404, 'Dispatch not found');
+      return dispatch;
     } catch (error) {
-      throw new HttpException(500, `Error retrieving order dispatch detail: ${error.message}`);
+      throw new HttpException(500, `Error fetching dispatch detail: ${error.message}`);
     }
   }
 
-  // Create a new order dispatch detail
-  public async createOrderDispatchDetail(createOrderDispatchDto: any, options?: any): Promise<OrderDispatchDetail> {
+  // 3. Create new dispatch (Truck)
+  public async createOrderDispatchDetail(data: any): Promise<OrderDispatchDetail> {
     try {
-      const newOrderDispatchDetail = await OrderDispatchDetail.create(createOrderDispatchDto, options);
-
-      if (!newOrderDispatchDetail) {
-        throw new Error('Order dispatch detail was not created');
-      }
-
-      return newOrderDispatchDetail;
+      return await OrderDispatchDetail.create(data);
     } catch (error) {
-      throw new HttpException(500, `Error creating order dispatch detail: ${error.message}`);
+      throw new HttpException(500, `Error creating dispatch: ${error.message}`);
     }
   }
 
-  // Update an existing order dispatch detail by its ID
-  public async updateOrderDispatchDetailById(orderDispatchId: number, updateOrderDispatchDto: any): Promise<OrderDispatchDetail> {
+  // 4. Update dispatch (edit truck, invoice, vehicle details)
+  public async updateOrderDispatchDetailById(id: number, data: any): Promise<OrderDispatchDetail> {
     try {
-      const orderDispatchDetail = await this.getOrderDispatchDetailById(orderDispatchId);
-      
-      // Check if invoice number exists before updating to 'Out for Delivery'
-      if (updateOrderDispatchDto.dispatchStatus === 'Out for Delivery' && !updateOrderDispatchDto.invoiceNumber) {
+      const dispatch = await this.getOrderDispatchDetailById(id);
+
+      if (data.dispatchStatus === 'Out for Delivery' && !data.invoiceNumber) {
         throw new HttpException(400, 'Invoice Number is required before marking as Out for Delivery');
       }
 
-      const updatedOrderDispatchDetail = await orderDispatchDetail.update(updateOrderDispatchDto);
-      return updatedOrderDispatchDetail;
-    } catch (error) {
-      throw new HttpException(500, `Error updating order dispatch detail: ${error.message}`);
-    }
-  }
+      const updated = await dispatch.update(data);
 
-  // Delete an order dispatch detail by its ID
-  public async deleteOrderDispatchDetailById(orderDispatchId: number): Promise<{ message: string }> {
-    try {
-      const orderDispatchDetail = await this.getOrderDispatchDetailById(orderDispatchId);
-      
-      // Prevent deletion once the truck is marked 'Out for Delivery'
-      if (orderDispatchDetail.dispatchStatus === 'Out for Delivery') {
-        throw new HttpException(400, 'Cannot delete the truck once it is marked as Out for Delivery');
+      if (data.dispatchStatus === 'Out for Delivery') {
+        await this.handleCreditLogic(dispatch.orderId);
+        await this.updateOrderStatusToOutForDelivery(dispatch.orderId);
+        await dispatch.update({ outForDeliveryAt: new Date() });
+
+        // TODO: Trigger invoice generation and email/send PDF here
+        // await this.invoiceService.sendInvoice(dispatch.orderId, dispatch.id);
       }
 
-      await orderDispatchDetail.destroy();
-      return { message: 'Order dispatch detail deleted successfully' };
+      return updated;
     } catch (error) {
-      throw new HttpException(500, `Error deleting order dispatch detail: ${error.message}`);
+      throw new HttpException(500, `Error updating dispatch: ${error.message}`);
     }
   }
 
-  // Handle wastage deduction from inventory
-  private async handleInventoryWastage(orderDispatchId: number): Promise<void> {
+  // 5. Delete dispatch (only allowed if status is "New")
+  public async deleteOrderDispatchDetailById(id: number): Promise<{ message: string }> {
     try {
-      const orderDispatchDetail = await this.getOrderDispatchDetailById(orderDispatchId);
-      const wastage = orderDispatchDetail.transportationCost; // Replace wastage field with existing field like transportationCost
-
-      // Deduct wastage from inventory if wastage is entered
-      if (wastage > 0) {
-        // Assuming we have an inventory model to update, adjust accordingly
-        // Example: Decrement inventory for the product being dispatched
-        await Inventory.decrement('quantity', { 
-          by: wastage, 
-          where: { productId: orderDispatchDetail.orderId } // Example linkage, adjust if needed
-        });
+      const dispatch = await this.getOrderDispatchDetailById(id);
+      if (dispatch.dispatchStatus !== 'New') {
+        throw new HttpException(400, 'Cannot delete truck after marking as Out for Delivery');
       }
+      await dispatch.destroy();
+      return { message: 'Dispatch deleted successfully' };
     } catch (error) {
-      throw new HttpException(500, `Error handling inventory wastage: ${error.message}`);
+      throw new HttpException(500, `Error deleting dispatch: ${error.message}`);
     }
   }
 
-  // Update Additional Costs (e.g., transportation, loading, unloading, tax)
-  public async updateAdditionalCosts(orderDispatchId: number, costs: any): Promise<OrderDispatchDetail> {
+  // 6. Mark as delivered (adds delivery info section)
+  public async markAsDelivered(id: number, deliveryData?: any): Promise<OrderDispatchDetail> {
     try {
-      const orderDispatchDetail = await this.getOrderDispatchDetailById(orderDispatchId);
-      const updatedOrderDispatchDetail = await orderDispatchDetail.update(costs);
-      return updatedOrderDispatchDetail;
+      const dispatch = await this.getOrderDispatchDetailById(id);
+
+      if (!dispatch.invoiceNumber) {
+  throw new HttpException(400, 'Invoice number must be set before marking as out for delivery');
+}
+
+
+      const updated = await dispatch.update({
+        dispatchStatus: 'Delivered',
+        ...deliveryData // Expects: receiverName, receiverMobile, deliveryComments
+      });
+
+      return updated;
+    } catch (error) {
+      throw new HttpException(500, `Error marking dispatch as delivered: ${error.message}`);
+    }
+  }
+
+  // 7. Update additional costs (transport, loading, unloading, taxes)
+  public async updateAdditionalCosts(id: number, costData: any): Promise<OrderDispatchDetail> {
+    try {
+      const dispatch = await this.getOrderDispatchDetailById(id);
+      return await dispatch.update(costData);
     } catch (error) {
       throw new HttpException(500, `Error updating additional costs: ${error.message}`);
     }
   }
 
-  // Mark Order as Delivered and update product quantities
-  public async markAsDelivered(orderDispatchId: number): Promise<OrderDispatchDetail> {
-    try {
-      const orderDispatchDetail = await this.getOrderDispatchDetailById(orderDispatchId);
+  // --- Utility Methods ---
 
-      // Only allow marking as delivered if all products have been processed (currently unavailable in schema)
-      // Assuming quantityOrdered is a placeholder for product processing logic
-      if (orderDispatchDetail.totalCost < orderDispatchDetail.transportationCost) {
-        throw new HttpException(400, 'Cannot mark as delivered, not all products have been processed');
-      }
+  // 8. Handle credit date calculation if order is on credit terms
+  private async handleCreditLogic(orderId: number): Promise<void> {
+    const order = await OrderList.findByPk(orderId);
+    if (!order) return;
 
-      // Mark the dispatch detail as delivered
-      const updatedOrderDispatchDetail = await orderDispatchDetail.update({ dispatchStatus: 'Delivered' });
+    if (order.preferredPaymentMethod === 'Credit' && order.creditDays != null) {
+      const creditDate = dayjs().add(order.creditDays, 'day').toDate();
 
-      // Update inventory (adjust logic if required)
-      await this.handleInventoryWastage(orderDispatchId);
-
-      return updatedOrderDispatchDetail;
-    } catch (error) {
-      throw new HttpException(500, `Error marking order dispatch detail as delivered: ${error.message}`);
+      await OrderDispatchDetail.update(
+        { creditDate },
+        { where: { orderId } }
+      );
     }
   }
+
+  // 9. Update order status if any truck is marked as "Out for Delivery"
+  private async updateOrderStatusToOutForDelivery(orderId: number): Promise<void> {
+    const count = await OrderDispatchDetail.count({
+      where: {
+        orderId,
+        dispatchStatus: 'Out for Delivery'
+      }
+    });
+
+    if (count >= 1) {
+      await OrderList.update(
+        { orderStatus: 'Out for Delivery' },
+        { where: { id: orderId } }
+      );
+    }
+  }
+
+  // src/repositories/orderdispatchdetail.repository.ts
+
+public async markAsOutForDelivery(orderDispatchId: number): Promise<OrderDispatchDetail> {
+  const dispatch = await OrderDispatchDetail.findByPk(orderDispatchId);
+  if (!dispatch) throw new HttpException(404, 'Dispatch truck not found');
+
+  if (!dispatch.invoiceNumber) {
+    throw new HttpException(400, 'Invoice number must be set before marking as out for delivery');
+  }
+
+// Mark dispatch status
+dispatch.dispatchStatus = 'OutForDelivery';
+
+const order = await OrderList.findByPk(dispatch.orderId);
+
+// Set credit date if payment is on credit
+if (order?.preferredPaymentMethod === 'Credit') {
+  const creditDays = order.creditDays ?? 0;
+  dispatch.creditDate = dayjs().add(creditDays, 'day').toDate(); // store actual date
+  dispatch.creditDateDay = creditDays; // optionally keep the number
+}
+
+  await dispatch.save();
+  return dispatch;
+}
+
 }
