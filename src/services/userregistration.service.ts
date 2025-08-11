@@ -43,4 +43,36 @@ export class UserRegistrationService {
     
     return true;
   }
+
+  /**
+   * Get user by mobile number
+   */
+  async getUserByMobile(mobileNumber: string): Promise<UserRegistration> {
+    if (!/^[0-9]{10,15}$/.test(mobileNumber)) {
+      throw new HttpException(400, "Invalid mobile number format");
+    }
+
+    const user = await this.userRegistrationRepository.findByMobile(mobileNumber);
+    if (!user) {
+      throw new HttpException(404, "User not found");
+    }
+
+    return user;
+  }
+
+  // Inside userregistration.service.ts
+
+async getUserById(id: number): Promise<UserRegistration> {
+  if (!id || isNaN(id)) {
+    throw new HttpException(400, "Invalid user ID");
+  }
+
+  const user = await this.userRegistrationRepository.findById(id);
+  if (!user) {
+    throw new HttpException(404, "User not found");
+  }
+
+  return user;
+}
+
 }

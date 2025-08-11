@@ -235,6 +235,28 @@ public async getSalesSummary(
   }
 }
 
+public async getProfitLossStatistics(
+  locationId: number,
+  startDate?: string,
+  endDate?: string
+): Promise<{
+  averageSellingPrice: number;
+  averageCostPrice: number;
+  averageProfit: number;
+}> {
+  try {
+    const result = await this.orderRepository.getProfitLossStatistics(locationId, startDate, endDate);
+
+    return {
+      averageSellingPrice: result.avgSellingPrice,
+      averageCostPrice: result.avgCostPrice,
+      averageProfit: result.avgProfit,
+    };
+  } catch (error: any) {
+    throw new HttpException(500, `Error retrieving profit/loss statistics: ${error.message}`);
+  }
+}
+
 /**
  * Updates order status actions like "mark as paid" or "approve order".
  * Allowed:

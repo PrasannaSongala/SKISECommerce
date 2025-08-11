@@ -1,10 +1,9 @@
-//src/controllers/userRegistration.controller.ts
+// src/controllers/userRegistration.controller.ts
 
-import { JsonController, Post, Body, UseBefore } from "routing-controllers";
-import { OpenAPI, ResponseSchema } from "routing-controllers-openapi";
+import { JsonController, Post, Get, Param, Body } from "routing-controllers";
+import { OpenAPI } from "routing-controllers-openapi";
 import { Service } from "typedi";
 import { UserRegistrationService } from "@/services/userregistration.service";
-import { validationMiddleware } from "@/middlewares/validation.middleware";
 import { HttpException } from "../exceptions/HttpException";
 
 @Service()
@@ -31,4 +30,26 @@ export class UserRegistrationController {
 
     return await this.userRegistrationService.verifyOtp(body.mobileNumber, body.otp);
   }
+
+  @Get("/:mobileNumber")
+  @OpenAPI({ summary: "Get user details by mobile number" })
+  async getUserByMobile(@Param("mobileNumber") mobileNumber: string) {
+    if (!mobileNumber) {
+      throw new HttpException(400, "Mobile number is required");
+    }
+
+    return await this.userRegistrationService.getUserByMobile(mobileNumber);
+  }
+
+
+@Get("/id/:id")
+@OpenAPI({ summary: "Get user details by user ID" })
+async getUserById(@Param("id") id: number) {
+  if (!id || isNaN(id)) {
+    throw new HttpException(400, "Invalid user ID");
+  }
+
+  return await this.userRegistrationService.getUserById(id);
+}
+
 }

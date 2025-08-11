@@ -338,6 +338,65 @@ public async getSalesSummary(
     throw new HttpException(500, `Error fetching sales summary: ${error.message}`);
   }
 }
+
+
+public async getProfitLossStatistics(
+  locationId: number,
+  startDate?: string,
+  endDate?: string
+): Promise<{
+  avgSellingPrice: number;
+  avgCostPrice: number;
+  avgProfit: number;
+}> {
+  try {
+    const whereConditions: any = {
+      locationId,
+      orderStatus: 'deliveredClosed',
+    };
+
+    // Add date filters if provided
+    if (startDate && endDate) {
+      whereConditions.createdAt = {
+        [Op.between]: [new Date(startDate), new Date(endDate)],
+      };
+    } else if (startDate) {
+      whereConditions.createdAt = { [Op.gte]: new Date(startDate) };
+    } else if (endDate) {
+      whereConditions.createdAt = { [Op.lte]: new Date(endDate) };
+    }
+
+    // Fetch relevant orders
+    const orders = await OrderList.findAll({
+      where: whereConditions,
+      attributes: ['totalCost', 'productCost', 'totalProduct'],
+      raw: true,
+    });
+
+    let totalSelling = 0;
+    let totalProductCost = 0;
+    let totalQuantity = 0;
+
+    for (const order of orders) {
+      totalSelling += order.totalCost ?? 0;
+      totalProductCost += order.productCost ?? 0;
+      totalQuantity += order.totalProduct ?? 0;
+    }
+
+    const avgSellingPrice = totalQuantity > 0 ? totalSelling / totalQuantity : 0;
+    const avgCostPrice = totalQuantity > 0 ? totalProductCost / totalQuantity : 0;
+    const avgProfit = avgSellingPrice - avgCostPrice;
+
+    return {
+      avgSellingPrice: Number(avgSellingPrice.toFixed(2)),
+      avgCostPrice: Number(avgCostPrice.toFixed(2)),
+      avgProfit: Number(avgProfit.toFixed(2)),
+    };
+  } catch (error: any) {
+    throw new HttpException(500, `Error calculating profit-loss statistics: ${error.message}`);
+  }
+}
+
 public async getSalesAndPendingSummaryByTime(options: {
   locationId: number;
   type: 'sales' | 'pending';

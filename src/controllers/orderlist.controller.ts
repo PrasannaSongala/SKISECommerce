@@ -230,6 +230,39 @@ async getDashboardOrderSummary(
     return this.orderListService.getSalesSummary(locId, startDate, endDate);
   }
 
+
+  @Get('/profit-loss-summary/:locationId')
+@OpenAPI({
+  summary: 'Get profit/loss statistics by location ID with optional date filter',
+  description: 'Returns average selling price, cost price, and profit per unit sold for delivered orders.',
+})
+async getProfitLossStatistics(
+  @Param('locationId') locationId: string,
+  @QueryParam('startDate') startDate?: string,
+  @QueryParam('endDate') endDate?: string,
+): Promise<{
+  averageSellingPrice: number;
+  averageCostPrice: number;
+  averageProfit: number;
+}> {
+  const locId = Number(locationId);
+  if (isNaN(locId)) {
+    throw new HttpException(400, 'Invalid locationId, must be a number');
+  }
+
+  const isValidDate = (dateStr: string) => /^\d{4}-\d{2}-\d{2}$/.test(dateStr);
+
+  if (startDate && !isValidDate(startDate)) {
+    throw new HttpException(400, 'Invalid startDate format, expected YYYY-MM-DD');
+  }
+  if (endDate && !isValidDate(endDate)) {
+    throw new HttpException(400, 'Invalid endDate format, expected YYYY-MM-DD');
+  }
+
+  return await this.orderListService.getProfitLossStatistics(locId, startDate, endDate);
+}
+
+
   @Post('/:id/mark-payment')
 @OpenAPI({
   summary: 'Mark payment for an order',

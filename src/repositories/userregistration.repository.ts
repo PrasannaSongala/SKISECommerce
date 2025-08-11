@@ -81,4 +81,16 @@ export class UserRegistrationRepository {
       throw new HttpException(500, "Database error while verifying OTP");
     }
   }
+  // Inside userregistration.repository.ts
+
+async findById(id: number): Promise<UserRegistration | null> {
+  try {
+    return await UserRegistration.findByPk(id);
+  } catch (error) {
+    console.error("Error in findById:", error);
+    throw new HttpException(500, "Database error while fetching user by ID");
+  }
+}
+
+
 }

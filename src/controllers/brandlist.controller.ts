@@ -93,7 +93,7 @@ async getAllBrands(): Promise<{ brands: BrandListResponseDto[], totalCount: numb
       throw new HttpException(500, `Error creating brand: ${error.message}`);
     }
   }
-
+ 
   // Update an existing brand by ID
   @Put('/:id')
   @OpenAPI({
